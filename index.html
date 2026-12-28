@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Répar'Ensemble — Entraide Réparation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.10), transparent 34%),
+        radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.08), transparent 40%),
+        #f8fafc;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .soft-shadow {
+      box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.10), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -12px rgba(37, 99, 235, 0.16), 0 6px 14px -6px rgba(15, 23, 42, 0.06);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Toast notification (sans alert()) -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-xl border animate-fade-in"></div>
+
+  <!-- En-tête principal -->
+  <header class="sticky top-0 z-40 glass-card border-b border-white/80 soft-shadow">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <button id="logoBtn" type="button" class="flex items-center gap-2.5 text-left shrink-0 cursor-pointer">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block">
+          <div class="text-base font-extrabold tracking-tight text-slate-900 leading-none">Répar'<span class="text-blue-600">Ensemble</span></div>
+          <div class="text-[11px] font-medium text-slate-500 mt-0.5">Entraide réparation communautaire</div>
+        </div>
+      </button>
+
+      <!-- Barre de recherche -->
+      <div class="flex-1 max-w-md relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Rechercher un appareil, une marque, une panne..."
+          class="w-full pl-10 pr-4 py-2 text-sm bg-white/90 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+        />
+      </div>
+
+      <!-- Actions droite -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Compteur résolu desktop -->
+        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="resolvedCountDesktop">0</span> résolues
+        </div>
+
+        <!-- Bouton Info / Préventions -->
+        <button
+          id="openInfoBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-slate-700 hover:text-blue-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+          title="Préventions et règles de sécurité"
+        >
+          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+          </svg>
+          <span>Info</span>
+        </button>
+
+        <!-- Bouton Auth / Profil -->
+        <div id="authArea"></div>
+
+        <!-- Bouton Poster une panne -->
+        <button
+          id="openNewPostBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition active:scale-[0.98] cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+          </svg>
+          <span class="hidden sm:inline">Poster une panne</span>
+          <span class="sm:hidden">Poster</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- VUE 1 : FIL D'ANNONCES -->
+    <section id="feedView" class="space-y-6 animate-fade-in">
+
+      <!-- Bannière d'accueil claire / bleue -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white p-6 sm:p-8 soft-shadow">
+        <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-20 -bottom-12 w-40 h-40 rounded-full bg-sky-300/20 blur-2xl pointer-events-none"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+          <div class="max-w-xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-blue-50 text-xs font-semibold border border-white/20 mb-3">
+              Forum d'entraide 100% gratuit
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+              Ne jetez plus vos appareils, réparez-les ensemble.
+            </h1>
+            <p class="text-sm sm:text-base text-blue-100 mt-2 leading-relaxed">
+              Postez une photo bien cadrée de votre panne et recevez l'aide de la communauté étape par étape.
+            </p>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+            <div class="bg-white/15 border border-white/20 rounded-2xl px-3.5 py-3 text-center backdrop-blur-sm">
+              <div id="statTotalPosts" class="text-xl sm:text-2xl font-extrabold">0</div>
+              <div class="text-[11px] text-blue-100 font-medium">Annonces</div>
+            </div>
+            <div class="bg-white/15 border border-white/20 rounded-2xl px-3.5 py-3 text-center backdrop-blur-sm">
+              <div id="statTotalReplies" class="text-xl sm:text-2xl font-extrabold">0</div>
+              <div class="text-[11px] text-blue-100 font-medium">Réponses</div>
+            </div>
+            <div class="bg-emerald-400/25 border border-emerald-200/30 rounded-2xl px-3.5 py-3 text-center backdrop-blur-sm">
+              <div id="resolvedCountMobile" class="text-xl sm:text-2xl font-extrabold">0</div>
+              <div class="text-[11px] text-emerald-50 font-medium">Résolues</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre d'onglets principaux : Demandes d'aide / Annonces résolues -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex p-1.5 rounded-2xl glass-card border border-white soft-shadow gap-1">
+          <button
+            type="button"
+            id="tabHelpRequests"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+            </svg>
+            Demandes d'aide
+            <span id="tabHelpCount" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-white/20 text-white">0</span>
+          </button>
+          <button
+            type="button"
+            id="tabResolvedRequests"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100/80 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Annonces résolues
+            <span id="tabResolvedCount" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre de filtres -->
+      <div class="glass-card border border-white rounded-3xl p-4 sm:p-5 soft-shadow space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="categoryFilters"></div>
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <div class="flex items-center gap-1.5" id="statusFilters"></div>
+            <button
+              type="button"
+              id="sortOrderBtn"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1"
+              title="Changer l'ordre d'affichage"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5L7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5" />
+              </svg>
+              <span id="sortOrderLabel">Plus récent</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille des annonces -->
+      <div id="postsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+
+      <!-- État vide -->
+      <div id="emptyState" class="hidden glass-card border border-white rounded-3xl p-10 text-center soft-shadow">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Aucune annonce trouvée</h3>
+        <p class="text-sm text-slate-500 mt-1">Essaie d'élargir ta recherche ou réinitialise les filtres.</p>
+        <button id="resetFiltersBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer">
+          Réinitialiser les filtres
+        </button>
+      </div>
+    </section>
+
+    <!-- VUE 2 : DÉTAIL D'UNE ANNONCE -->
+    <section id="detailView" class="hidden space-y-5 animate-fade-in">
+      <button id="backToFeedBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl glass-card border border-white text-sm font-semibold text-slate-700 hover:text-blue-600 soft-shadow transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+        </svg>
+        Retour aux annonces
+      </button>
+
+      <div id="detailContent"></div>
+    </section>
+
+  </main>
+
+  <!-- MODALE : POSTER UNE PANNE -->
+  <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-slate-100 animate-fade-in">
+      <div class="sticky top-0 bg-white/95 backdrop-blur px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Poster une panne</h2>
+          <p class="text-xs text-slate-500">Décris ton appareil et cadre bien la photo</p>
+        </div>
+        <button id="closeNewPostModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+
+      <form id="newPostForm" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Titre de la panne *</label>
+          <input id="postTitle" type="text" required placeholder="Ex: Machine à café De'Longhi ne chauffe plus" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Catégorie *</label>
+            <div class="relative" id="customCategorySelect">
+              <input id="postCategory" type="hidden" value="Électroménager" />
+              <button
+                type="button"
+                id="categorySelectBtn"
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 hover:bg-white border border-slate-200 hover:border-blue-300 rounded-xl flex items-center justify-between transition focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 cursor-pointer"
+              >
+                <span id="categorySelectLabel" class="font-medium text-slate-800">Électroménager</span>
+                <svg id="categorySelectChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </button>
+              <div
+                id="categorySelectMenu"
+                class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200/90 rounded-2xl shadow-xl shadow-blue-900/10 p-1.5 z-30 animate-fade-in"
+              >
+                <button type="button" data-value="Électroménager" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between bg-blue-50 text-blue-700 font-semibold transition cursor-pointer">
+                  <span>Électroménager</span>
+                  <span class="cat-check text-blue-600">✓</span>
+                </button>
+                <button type="button" data-value="Téléphone / PC" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer">
+                  <span>Téléphone / PC</span>
+                  <span class="cat-check text-blue-600 hidden">✓</span>
+                </button>
+                <button type="button" data-value="Auto / Vélo" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer">
+                  <span>Auto / Vélo</span>
+                  <span class="cat-check text-blue-600 hidden">✓</span>
+                </button>
+                <button type="button" data-value="Bricolage" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer">
+                  <span>Bricolage</span>
+                  <span class="cat-check text-blue-600 hidden">✓</span>
+                </button>
+                <button type="button" data-value="Autre" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer">
+                  <span>Autre</span>
+                  <span class="cat-check text-blue-600 hidden">✓</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Marque / Modèle</label>
+            <input id="postBrand" type="text" placeholder="Ex: Bosch Serie 4" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="postDescription" class="block text-xs font-bold text-slate-700 mb-1.5">Description du problème *</label>
+          <textarea id="postDescription" rows="3" required placeholder="Explique ce qui se passe, les symptômes, ce que tu as déjà essayé..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Photo de l'appareil (cadrage carré)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <div class="sm:col-span-5">
+              <div class="aspect-square w-full max-w-[180px] mx-auto rounded-xl overflow-hidden bg-white border border-slate-200">
+                <img id="postImagePreview" src="https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet" alt="Aperçu" class="w-full h-full object-cover" style="object-position: 50% 50%;" />
+              </div>
+            </div>
+            <div class="sm:col-span-7 space-y-2.5">
+              <label class="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-bold text-slate-700 hover:text-blue-700 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                Choisir une photo
+                <input id="postImageInput" type="file" accept="image/*" class="hidden" />
+              </label>
+
+              <div class="flex gap-1.5">
+                <button type="button" id="fitCoverBtn" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
+                  Remplir
+                </button>
+                <button type="button" id="fitContainBtn" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 transition cursor-pointer">
+                  Voir tout
+                </button>
+              </div>
+
+              <div id="cropYControl" class="space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                  <span>Cadrage vertical</span>
+                  <span id="cropYValue">50%</span>
+                </div>
+                <input id="cropYSlider" type="range" min="0" max="100" value="50" class="w-full accent-blue-600 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button type="button" id="cancelNewPostBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
+            Annuler
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
+            Publier l'annonce
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE : INSCRIPTION / CONNEXION -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="authModalTitle" class="text-lg font-extrabold text-slate-900">Créer un compte</h2>
+        <button id="closeAuthModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 gap-1">
+          <button type="button" id="authTabRegister" class="py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer">Inscription</button>
+          <button type="button" id="authTabLogin" class="py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">Connexion</button>
+        </div>
+
+        <div id="authError" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+        <form id="authForm" class="space-y-3.5">
+          <div id="authNameWrap">
+            <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo</label>
+            <input id="authName" type="text" placeholder="Ex: Camille R." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="authEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Adresse e-mail</label>
+            <input id="authEmail" type="email" required placeholder="toi@exemple.fr" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="authPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Mot de passe</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="6 caractères minimum" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
+            Créer mon compte
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : CONFIRMATION DE SUPPRESSION -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-100 space-y-4 animate-fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+        </svg>
+      </div>
+      <div class="text-center">
+        <h3 class="text-base font-extrabold text-slate-900">Supprimer cette annonce ?</h3>
+        <p class="text-xs text-slate-500 mt-1">Cette action est définitive et supprimera également les réponses associées.</p>
+      </div>
+      <div class="flex gap-2.5">
+        <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">Annuler</button>
+        <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition cursor-pointer">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : PROFIL UTILISATEUR -->
+  <div id="profileModal" class="hidden fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">Mon profil</h2>
+        <button id="closeProfileModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+      <div id="profileModalBody" class="p-6 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- MODALE : INFOS, SÉCURITÉ & PRÉVENTIONS -->
+  <div id="infoModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-slate-100 animate-fade-in">
+      <div class="sticky top-0 bg-white/95 backdrop-blur px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-extrabold">i</div>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Préventions &amp; Règles d'entraide</h2>
+            <p class="text-xs text-slate-500">À lire avant de réparer ou de conseiller</p>
+          </div>
+        </div>
+        <button id="closeInfoModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-6 space-y-3.5 text-sm text-slate-700">
+        <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/70 space-y-1">
+          <div class="font-extrabold text-blue-900">1. Respect &amp; bienveillance</div>
+          <p class="text-xs text-blue-800 leading-relaxed">
+            Pas d'insultes, de moqueries ou de messages méchants. Un filtre automatique bloque certains termes, et l'auteur d'une annonce peut supprimer toute réponse inappropriée.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 space-y-1">
+          <div class="font-extrabold text-amber-900">2. Ne pas tenter de réparations trop dangereuses</div>
+          <p class="text-xs text-amber-800 leading-relaxed">
+            Évite les interventions sur la haute tension (230V sous secteur, micro-ondes, condensateurs chargés), les batteries lithium gonflées/percées ou les circuits de gaz. En cas de doute, confie l'appareil à un professionnel.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 space-y-1">
+          <div class="font-extrabold text-emerald-900">3. Couper l'alimentation &amp; protéger ses yeux</div>
+          <p class="text-xs text-emerald-800 leading-relaxed">
+            Débranche toujours l'appareil (et retire la batterie si possible) avant d'ouvrir le boîtier. Utilise des lunettes de protection et des outils isolés.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+          <div class="font-extrabold text-slate-900">4. Photos claires &amp; responsabilité partagée</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Les conseils donnés sur Répar'Ensemble sont collaboratifs et indicatifs : chacun reste responsable de ses manipulations.
+          </p>
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-3">
+          <span id="infoCountdownText" class="text-xs font-semibold text-slate-400">Lecture obligatoire : 3s</span>
+          <button type="button" id="ackInfoBtn" disabled class="px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-sm font-bold transition cursor-not-allowed">
+            Compris (3s)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES & STOCKAGE LOCAL
+    // =========================================================================
+    const STORAGE_POSTS = 'repar_ensemble_posts_v2';
+    const STORAGE_USERS = 'repar_ensemble_users_v1';
+    const STORAGE_CURRENT_USER = 'repar_ensemble_current_user_v1';
+    const STORAGE_VOTES = 'repar_ensemble_votes_v1';
+
+    const CATEGORIES = ['Toutes', 'Électroménager', 'Téléphone / PC', 'Auto / Vélo', 'Bricolage', 'Autre'];
+
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1',
+        title: "Machine à café De'Longhi ne chauffe plus",
+        category: 'Électroménager',
+        brand: "De'Longhi Magnifica S",
+        description: "Elle s'allume normalement et fait du bruit au démarrage, mais l'eau sort complètement froide. Un détartrage a déjà été fait la semaine dernière.",
+        author: 'Marc B.',
+        authorEmail: 'marc@demo.fr',
+        createdAt: '28 déc. 2026 à 20:15',
+        status: 'En cours',
+        image: 'https://placehold.co/600x600/dbeafe/1e40af?text=Machine+a+cafe',
+        imageFit: 'cover',
+        imagePosY: 50,
+        replies: [
+          {
+            id: 'r1',
+            author: 'Sophie L.',
+            authorEmail: 'sophie@demo.fr',
+            text: "Vérifie les deux thermostats de sécurité (klixons) fixés sur le bloc chauffant avec un multimètre en mode continuité. Il arrive souvent qu'un des deux se déclenche après une surchauffe.",
+            createdAt: '28 déc. 2026 à 21:05',
+            votes: 4,
+            isSolution: false
+          }
+        ]
+      },
+      {
+        id: 'p2',
+        title: 'Port USB-C de mon PC portable ne charge plus',
+        category: 'Téléphone / PC',
+        brand: 'Lenovo ThinkPad T14',
+        description: "Le chargeur fonctionne bien sur un autre ordinateur. Sur le mien, le câble a un peu de jeu et la LED de charge clignote parfois orange puis s'éteint.",
+        author: 'Alex D.',
+        authorEmail: 'alex@demo.fr',
+        createdAt: '28 déc. 2026 à 17:40',
+        status: 'En cours',
+        image: 'https://placehold.co/600x600/e0f2fe/0369a1?text=Port+USB-C',
+        imageFit: 'contain',
+        imagePosY: 50,
+        replies: [
+          {
+            id: 'r2',
+            author: 'Julie M.',
+            authorEmail: 'julie@demo.fr',
+            text: "Éteins le PC et inspecte l'intérieur du port avec une lampe : un petit amas de poussière compressée empêche souvent la fiche d'entrer à fond. Nettoie doucement avec un cure-dent en plastique ou bois.",
+            createdAt: '28 déc. 2026 à 18:22',
+            votes: 7,
+            isSolution: false
+          }
+        ]
+      },
+      {
+        id: 'p3',
+        title: 'Lave-linge Bosch affiche erreur E18',
+        category: 'Électroménager',
+        brand: 'Bosch Serie 4',
+        description: "La machine s'arrête juste avant l'essorage avec de l'eau encore visible au fond du tambour et le code erreur E18 à l'écran.",
+        author: 'Léa T.',
+        authorEmail: 'lea@demo.fr',
+        createdAt: '27 déc. 2026 à 14:30',
+        status: 'Résolu',
+        image: 'https://placehold.co/600x600/d1fae5/065f46?text=Lave-linge+E18',
+        imageFit: 'cover',
+        imagePosY: 50,
+        replies: [
+          {
+            id: 'r3',
+            author: 'Thomas V.',
+            authorEmail: 'thomas@demo.fr',
+            text: "E18 correspond à un défaut de vidange. Ouvre la trappe en bas à droite, pose une serviette et vide le filtre de la pompe : une pièce de monnaie ou une barrette bloque souvent l'hélice.",
+            createdAt: '27 déc. 2026 à 15:10',
+            votes: 12,
+            isSolution: true
+          }
+        ]
+      }
+    ];
+
+    function formatDateTime(date = new Date()) {
+      const datePart = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+      const timePart = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      return `${datePart} à ${timePart}`;
+    }
+
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function loadPosts() {
+      return safeLoadJSON(STORAGE_POSTS, DEFAULT_POSTS);
+    }
+
+    function savePosts() {
+      try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts)); } catch {}
+    }
+
+    function saveUsers() {
+      try { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); } catch {}
+    }
+
+    function saveCurrentUser() {
+      try {
+        if (currentUser) localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser));
+        else localStorage.removeItem(STORAGE_CURRENT_USER);
+      } catch {}
+    }
+
+    function saveUserVotes() {
+      try { localStorage.setItem(STORAGE_VOTES, JSON.stringify(userVotes)); } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Filtre anti-insultes (modération basique côté client)
+    const BANNED_WORDS = [
+      'connard', 'connasse', 'conne', 'encule', 'enculé', 'enculée',
+      'salope', 'putain', 'pute', 'merde', 'fdp', 'ntm', 'batard',
+      'bâtard', 'abruti', 'idiot', 'débile', 'debile', 'cretin',
+      'crétin', 'trouduc', 'tg', 'ta gueule', 'ferme ta gueule'
+    ];
+
+    function normalizeForModeration(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function containsInappropriateLanguage(text) {
+      const normalized = normalizeForModeration(text);
+      return BANNED_WORDS.some(word => {
+        const cleanWord = normalizeForModeration(word);
+        const escaped = cleanWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
+        return regex.test(normalized);
+      });
+    }
+
+    function renderPostImage(post) {
+      const fitClass = post.imageFit === 'contain' ? 'object-contain bg-slate-100' : 'object-cover';
+      const posY = typeof post.imagePosY === 'number' ? post.imagePosY : 50;
+      return `<img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-full h-full ${fitClass}" style="object-position: 50% ${posY}%;" onerror="this.src='https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet'" />`;
+    }
+
+    // État applicatif
+    let posts = loadPosts();
+    let users = safeLoadJSON(STORAGE_USERS, []);
+    let currentUser = safeLoadJSON(STORAGE_CURRENT_USER, null);
+    let userVotes = safeLoadJSON(STORAGE_VOTES, []);
+
+    let authMode = 'register';
+    let activeTab = 'help';
+    let activeCategory = 'Toutes';
+    let activeStatus = 'Tous';
+    let sortOrder = 'newest'; // 'newest' | 'oldest'
+    let searchQuery = '';
+    let selectedPostId = null;
+    let editingPostId = null;
+    let pendingDeletePostId = null;
+    let newPostImageData = 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
+    let newPostImageFit = 'cover';
+    let newPostImagePosY = 50;
+
+    // Notifications toast
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        info: 'bg-slate-900 text-white border-slate-700',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-xl border animate-fade-in ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function updateAuthUI() {
+      const area = document.getElementById('authArea');
+      if (currentUser) {
+        const initials = currentUser.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        area.innerHTML = `
+          <div class="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-2xl bg-white/90 border border-slate-200">
+            <button id="openProfileBtn" type="button" title="Voir mon profil" class="flex items-center gap-2 text-left hover:opacity-85 transition cursor-pointer">
+              <div class="w-7 h-7 rounded-xl bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">${escapeHtml(initials)}</div>
+              <span class="hidden md:inline text-xs font-bold text-slate-800 max-w-[110px] truncate">${escapeHtml(currentUser.name)}</span>
+            </button>
+            <button id="logoutBtn" type="button" title="Se déconnecter" class="px-2 py-1 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-100 hover:text-rose-600 transition cursor-pointer">
+              Sortir
+            </button>
+          </div>
+        `;
+        document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          currentUser = null;
+          saveCurrentUser();
+          updateAuthUI();
+          if (selectedPostId) renderDetail(selectedPostId);
+          showToast('Tu es déconnecté.', 'info');
+        });
+      } else {
+        area.innerHTML = `
+          <button id="openAuthBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-slate-700 hover:text-blue-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+            Connexion
+          </button>
+        `;
+        document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('login'));
+      }
+    }
+
+    function updateStats() {
+      const resolvedCount = posts.filter(p => p.status === 'Résolu').length;
+      const helpCount = posts.length - resolvedCount;
+      const totalReplies = posts.reduce((acc, p) => acc + p.replies.length, 0);
+      document.getElementById('resolvedCountDesktop').textContent = resolvedCount;
+      document.getElementById('resolvedCountMobile').textContent = resolvedCount;
+      document.getElementById('statTotalPosts').textContent = posts.length;
+      document.getElementById('statTotalReplies').textContent = totalReplies;
+      document.getElementById('tabHelpCount').textContent = helpCount;
+      document.getElementById('tabResolvedCount').textContent = resolvedCount;
+    }
+
+    function updateTabsUI() {
+      const helpBtn = document.getElementById('tabHelpRequests');
+      const resBtn = document.getElementById('tabResolvedRequests');
+      const helpCount = document.getElementById('tabHelpCount');
+      const resCount = document.getElementById('tabResolvedCount');
+
+      if (activeTab === 'help') {
+        helpBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm transition cursor-pointer';
+        helpCount.className = 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-white/20 text-white';
+        resBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100/80 transition cursor-pointer';
+        resCount.className = 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700';
+      } else {
+        resBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm transition cursor-pointer';
+        resCount.className = 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-white/20 text-white';
+        helpBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100/80 transition cursor-pointer';
+        helpCount.className = 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700';
+      }
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Résolu') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (status === 'En cours') return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+      return 'bg-blue-50 text-blue-700 border-blue-200';
+    }
+
+    function renderFilters() {
+      const catContainer = document.getElementById('categoryFilters');
+      catContainer.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat === activeCategory;
+        return `<button type="button" data-cat="${escapeHtml(cat)}" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+          isActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700'
+        }">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      catContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderPosts();
+        });
+      });
+
+      const statusContainer = document.getElementById('statusFilters');
+      const availableStatuses = activeTab === 'help' ? ['Tous', 'Ouvert', 'En cours'] : ['Résolu'];
+      if (activeTab === 'help' && activeStatus === 'Résolu') activeStatus = 'Tous';
+      if (activeTab === 'resolved') activeStatus = 'Résolu';
+
+      statusContainer.innerHTML = availableStatuses.map(st => {
+        const isActive = st === activeStatus;
+        let activeClass = 'bg-blue-600 text-white shadow-sm';
+        if (st === 'Résolu') activeClass = 'bg-emerald-600 text-white shadow-sm';
+        if (st === 'En cours') activeClass = 'bg-indigo-600 text-white shadow-sm';
+        return `<button type="button" data-status="${escapeHtml(st)}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+          isActive ? activeClass : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+        }">${escapeHtml(st)}</button>`;
+      }).join('');
+
+      statusContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeStatus = btn.dataset.status;
+          renderFilters();
+          renderPosts();
+        });
+      });
+    }
+
+    function renderPosts() {
+      const grid = document.getElementById('postsGrid');
+      const empty = document.getElementById('emptyState');
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = posts.filter(post => {
+        const matchTab = activeTab === 'resolved' ? post.status === 'Résolu' : post.status !== 'Résolu';
+        const matchCat = activeCategory === 'Toutes' || post.category === activeCategory;
+        const matchStatus = activeStatus === 'Tous' || post.status === activeStatus;
+        const matchQuery = !q ||
+          post.title.toLowerCase().includes(q) ||
+          (post.brand || '').toLowerCase().includes(q) ||
+          post.category.toLowerCase().includes(q) ||
+          post.description.toLowerCase().includes(q);
+        return matchTab && matchCat && matchStatus && matchQuery;
+      });
+
+      if (sortOrder === 'oldest') {
+        filtered.reverse();
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(post => `
+        <article data-id="${escapeHtml(post.id)}" class="post-card glass-card border border-white rounded-2xl overflow-hidden soft-shadow card-hover flex flex-col cursor-pointer">
+          <div class="aspect-square w-full overflow-hidden bg-slate-100 relative">
+            ${renderPostImage(post)}
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-md ${statusBadgeClass(post.status)}">
+              ${escapeHtml(post.status)}
+            </span>
+            <span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-full bg-slate-900/70 text-white text-[10px] font-semibold backdrop-blur-sm">
+              ${escapeHtml(post.category)}
+            </span>
+          </div>
+          <div class="p-3 flex flex-col flex-1 gap-1.5">
+            <h3 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">${escapeHtml(post.title)}</h3>
+            <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">${escapeHtml(post.description)}</p>
+            <div class="mt-auto pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-700 truncate">${escapeHtml(post.author)}</div>
+                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(post.createdAt)}</div>
+              </div>
+              <span class="shrink-0 font-bold text-blue-600">${post.replies.length} rép.</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.post-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedPostId = card.dataset.id;
+          document.getElementById('feedView').classList.add('hidden');
+          document.getElementById('detailView').classList.remove('hidden');
+          renderDetail(selectedPostId);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderDetail(postId) {
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      const isAuthor = !!(currentUser && post.authorEmail && currentUser.email === post.authorEmail);
+      const sortedReplies = [...post.replies].sort((a, b) => {
+        if (a.isSolution !== b.isSolution) return a.isSolution ? -1 : 1;
+        return b.votes - a.votes;
+      });
+
+      document.getElementById('detailContent').innerHTML = `
+        <div class="glass-card border border-white rounded-3xl p-6 sm:p-8 soft-shadow">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div class="md:col-span-5">
+              <div class="aspect-square w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+                ${renderPostImage(post)}
+              </div>
+            </div>
+            <div class="md:col-span-7 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold border ${statusBadgeClass(post.status)}">${escapeHtml(post.status)}</span>
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(post.category)}</span>
+                  ${isAuthor ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">Ton annonce</span>` : ''}
+                </div>
+                ${isAuthor ? `
+                  <div class="flex items-center gap-1.5">
+                    <button id="editPostBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-bold transition cursor-pointer">Modifier</button>
+                    <button id="deletePostBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer">Supprimer</button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <h1 class="text-2xl font-extrabold text-slate-900 leading-tight">${escapeHtml(post.title)}</h1>
+              ${post.brand ? `<p class="text-xs font-bold text-blue-600">Modèle : ${escapeHtml(post.brand)}</p>` : ''}
+              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(post.description)}</p>
+
+              <div class="mt-auto pt-4 border-t border-slate-100 text-xs text-slate-500">
+                Posté par <strong class="text-slate-800">${escapeHtml(post.author)}</strong> · ${escapeHtml(post.createdAt)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section réponses -->
+        <div class="mt-6 glass-card border border-white rounded-3xl p-6 sm:p-8 soft-shadow space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">
+              Réponses de la communauté
+              <span class="ml-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">${post.replies.length}</span>
+            </h2>
+          </div>
+
+          <div class="space-y-3">
+            ${sortedReplies.length === 0 ? `
+              <div class="text-center py-6 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-sm text-slate-500">
+                Aucune réponse pour le moment. Sois le premier à aider ${escapeHtml(post.author)} !
+              </div>
+            ` : sortedReplies.map(reply => {
+              const hasVoted = userVotes.includes(reply.id);
+              return `
+                <div class="p-4 rounded-2xl border ${reply.isSolution ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200/80'} space-y-3">
+                  ${reply.isSolution ? `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
+                      ✓ Solution validée par l'auteur
+                    </div>
+                  ` : ''}
+                  <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(reply.text)}</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span class="text-xs text-slate-500">
+                      <strong class="text-slate-800">${escapeHtml(reply.author)}</strong> · ${escapeHtml(reply.createdAt)}
+                    </span>
+                    <div class="flex items-center gap-2">
+                      <button
+                        type="button"
+                        data-vote="${escapeHtml(reply.id)}"
+                        class="vote-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                          hasVoted
+                            ? 'bg-blue-600 text-white shadow-sm'
+                            : 'bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700'
+                        }"
+                      >
+                        👍 Utile ${hasVoted ? '✓' : ''} (${reply.votes})
+                      </button>
+                      ${isAuthor && !reply.isSolution ? `
+                        <button
+                          type="button"
+                          data-sol="${escapeHtml(reply.id)}"
+                          class="sol-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer"
+                        >
+                          Marquer comme solution
+                        </button>
+                      ` : ''}
+                      ${isAuthor ? `
+                        <button
+                          type="button"
+                          data-del-reply="${escapeHtml(reply.id)}"
+                          class="del-reply-btn px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer"
+                          title="Supprimer cette réponse"
+                        >
+                          Supprimer
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <form id="replyForm" class="pt-4 border-t border-slate-100 space-y-3">
+            <label for="replyInput" class="block text-xs font-bold text-slate-700">Proposer une piste ou une solution</label>
+            <textarea id="replyInput" rows="3" required placeholder="Explique clairement ce que la personne peut vérifier..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
+                Publier ma réponse
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.querySelectorAll('.vote-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const reply = post.replies.find(x => x.id === btn.dataset.vote);
+          if (!reply) return;
+          const idx = userVotes.indexOf(reply.id);
+          if (idx === -1) {
+            userVotes.push(reply.id);
+            reply.votes += 1;
+          } else {
+            userVotes.splice(idx, 1);
+            reply.votes = Math.max(0, reply.votes - 1);
+          }
+          saveUserVotes();
+          savePosts();
+          renderDetail(post.id);
+        });
+      });
+
+      document.querySelectorAll('.sol-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!isAuthor) return;
+          post.replies.forEach(x => x.isSolution = (x.id === btn.dataset.sol));
+          post.status = 'Résolu';
+          savePosts();
+          updateStats();
+          renderDetail(post.id);
+          renderPosts();
+          showToast('Solution validée ! Annonce déplacée dans Résolues.', 'success');
+        });
+      });
+
+      document.querySelectorAll('.del-reply-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!isAuthor) return;
+          const replyId = btn.dataset.delReply;
+          const targetReply = post.replies.find(x => x.id === replyId);
+          const wasSolution = targetReply && targetReply.isSolution;
+
+          post.replies = post.replies.filter(x => x.id !== replyId);
+          userVotes = userVotes.filter(id => id !== replyId);
+          saveUserVotes();
+
+          if (wasSolution) {
+            post.status = post.replies.length > 0 ? 'En cours' : 'Ouvert';
+          } else if (post.status === 'En cours' && post.replies.length === 0) {
+            post.status = 'Ouvert';
+          }
+
+          savePosts();
+          updateStats();
+          renderDetail(post.id);
+          renderPosts();
+          showToast('Réponse supprimée.', 'info');
+        });
+      });
+
+      const editBtn = document.getElementById('editPostBtn');
+      if (editBtn) {
+        editBtn.addEventListener('click', () => {
+          if (!isAuthor) return;
+          openEditPostModal(post);
+        });
+      }
+
+      const deleteBtn = document.getElementById('deletePostBtn');
+      if (deleteBtn) {
+        deleteBtn.addEventListener('click', () => {
+          if (!isAuthor) return;
+          pendingDeletePostId = post.id;
+          document.getElementById('deleteConfirmModal').classList.remove('hidden');
+        });
+      }
+
+      document.getElementById('replyForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!currentUser) {
+          openAuthModal('login');
+          showToast('Connecte-toi pour répondre à une annonce.', 'info');
+          return;
+        }
+        const text = document.getElementById('replyInput').value.trim();
+        if (!text) return;
+        if (containsInappropriateLanguage(text)) {
+          showToast('Message bloqué : merci de rester respectueux et d’éviter les insultes.', 'error');
+          return;
+        }
+        post.replies.push({
+          id: 'r' + Date.now(),
+          author: currentUser.name,
+          authorEmail: currentUser.email,
+          text,
+          createdAt: formatDateTime(),
+          votes: 0,
+          isSolution: false
+        });
+        if (post.status === 'Ouvert') post.status = 'En cours';
+        savePosts();
+        updateStats();
+        renderDetail(post.id);
+        renderPosts();
+        showToast('Ta réponse a été publiée !', 'success');
+      });
+    }
+
+    // =========================================================================
+    // MODALE AUTHENTIFICATION
+    // =========================================================================
+    function openAuthModal(mode = 'register') {
+      authMode = mode;
+      const modal = document.getElementById('authModal');
+      const isReg = mode === 'register';
+      document.getElementById('authModalTitle').textContent = isReg ? 'Créer un compte' : 'Connexion';
+      document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('authName').required = isReg;
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Créer mon compte' : 'Se connecter';
+      document.getElementById('authTabRegister').className = isReg
+        ? 'py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer'
+        : 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      document.getElementById('authTabLogin').className = !isReg
+        ? 'py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer'
+        : 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      document.getElementById('authError').classList.add('hidden');
+      modal.classList.remove('hidden');
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    document.getElementById('authTabRegister').addEventListener('click', () => openAuthModal('register'));
+    document.getElementById('authTabLogin').addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('closeAuthModal').addEventListener('click', () => document.getElementById('authModal').classList.add('hidden'));
+
+    document.getElementById('authForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim();
+
+      if (authMode === 'register') {
+        if (!name) return showAuthError('Indique ton nom ou pseudo.');
+        if (users.some(u => u.email === email)) return showAuthError('Un compte existe déjà avec cet e-mail.');
+        const createdAt = formatDateTime();
+        const newUser = { name, email, password, createdAt };
+        users.push(newUser);
+        saveUsers();
+        currentUser = { name, email, createdAt };
+        saveCurrentUser();
+        updateAuthUI();
+        document.getElementById('authModal').classList.add('hidden');
+        showToast(`Bienvenue ${name} !`, 'success');
+      } else {
+        const found = users.find(u => u.email === email && u.password === password);
+        if (!found) return showAuthError('E-mail ou mot de passe incorrect.');
+        const createdAt = found.createdAt || 'Date non renseignée';
+        currentUser = { name: found.name, email: found.email, createdAt };
+        saveCurrentUser();
+        updateAuthUI();
+        document.getElementById('authModal').classList.add('hidden');
+        showToast(`Bon retour ${found.name} !`, 'success');
+      }
+      if (selectedPostId) renderDetail(selectedPostId);
+    });
+
+    // =========================================================================
+    // MODALE PROFIL UTILISATEUR
+    // =========================================================================
+    const profileModal = document.getElementById('profileModal');
+
+    function openProfileModal() {
+      if (!currentUser) return;
+      const storedUser = users.find(u => u.email === currentUser.email);
+      const createdAt = (storedUser && storedUser.createdAt) || currentUser.createdAt || 'Date non renseignée';
+      const userPosts = posts.filter(p => p.authorEmail === currentUser.email);
+      const userResolvedPosts = userPosts.filter(p => p.status === 'Résolu').length;
+      const initials = currentUser.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+
+      document.getElementById('profileModalBody').innerHTML = `
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-lg font-extrabold flex items-center justify-center shadow-md shadow-blue-500/20">
+            ${escapeHtml(initials)}
+          </div>
+          <div class="min-w-0">
+            <div class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(currentUser.name)}</div>
+            <div class="text-xs text-slate-500 truncate">${escapeHtml(currentUser.email)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Compte créé le ${escapeHtml(createdAt)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200/70 text-center">
+            <div class="text-2xl font-extrabold text-blue-700">${userPosts.length}</div>
+            <div class="text-xs font-semibold text-blue-900/80 mt-0.5">Annonces postées</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 text-center">
+            <div class="text-2xl font-extrabold text-emerald-700">${userResolvedPosts}</div>
+            <div class="text-xs font-semibold text-emerald-900/80 mt-0.5">Annonces résolues</div>
+          </div>
+        </div>
+      `;
+      profileModal.classList.remove('hidden');
+    }
+
+    document.getElementById('closeProfileModal').addEventListener('click', () => profileModal.classList.add('hidden'));
+    profileModal.addEventListener('click', (e) => {
+      if (e.target === profileModal) profileModal.classList.add('hidden');
+    });
+
+    // =========================================================================
+    // MODALE NOUVELLE ANNONCE & CADRAGE PHOTO
+    // =========================================================================
+    const newPostModal = document.getElementById('newPostModal');
+    const postModalTitle = newPostModal.querySelector('h2');
+    const postModalSubmitBtn = document.querySelector('#newPostForm button[type="submit"]');
+    const postImagePreview = document.getElementById('postImagePreview');
+    const fitCoverBtn = document.getElementById('fitCoverBtn');
+    const fitContainBtn = document.getElementById('fitContainBtn');
+    const cropYSlider = document.getElementById('cropYSlider');
+    const cropYValue = document.getElementById('cropYValue');
+    const cropYControl = document.getElementById('cropYControl');
+
+    // Menu déroulant personnalisé Catégorie
+    const categorySelectInput = document.getElementById('postCategory');
+    const categorySelectBtn = document.getElementById('categorySelectBtn');
+    const categorySelectLabel = document.getElementById('categorySelectLabel');
+    const categorySelectMenu = document.getElementById('categorySelectMenu');
+    const categorySelectChevron = document.getElementById('categorySelectChevron');
+
+    function setSelectedCategory(val) {
+      categorySelectInput.value = val;
+      categorySelectLabel.textContent = val;
+      categorySelectMenu.querySelectorAll('.cat-option').forEach(opt => {
+        const isActive = opt.dataset.value === val;
+        opt.className = isActive
+          ? 'cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between bg-blue-50 text-blue-700 font-semibold transition cursor-pointer'
+          : 'cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer';
+        opt.querySelector('.cat-check').classList.toggle('hidden', !isActive);
+      });
+    }
+
+    function closeCategoryMenu() {
+      categorySelectMenu.classList.add('hidden');
+      categorySelectChevron.classList.remove('rotate-180');
+    }
+
+    categorySelectBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = categorySelectMenu.classList.toggle('hidden');
+      categorySelectChevron.classList.toggle('rotate-180', !isHidden);
+    });
+
+    categorySelectMenu.querySelectorAll('.cat-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        setSelectedCategory(opt.dataset.value);
+        closeCategoryMenu();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('customCategorySelect').contains(e.target)) {
+        closeCategoryMenu();
+      }
+    });
+
+    function updatePreviewFraming() {
+      postImagePreview.className = newPostImageFit === 'contain'
+        ? 'w-full h-full object-contain bg-slate-100'
+        : 'w-full h-full object-cover';
+      postImagePreview.style.objectPosition = `50% ${newPostImagePosY}%`;
+      cropYControl.classList.toggle('hidden', newPostImageFit === 'contain');
+      fitCoverBtn.className = newPostImageFit === 'cover'
+        ? 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition cursor-pointer'
+        : 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 transition cursor-pointer';
+      fitContainBtn.className = newPostImageFit === 'contain'
+        ? 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition cursor-pointer'
+        : 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 transition cursor-pointer';
+    }
+
+    fitCoverBtn.addEventListener('click', () => { newPostImageFit = 'cover'; updatePreviewFraming(); });
+    fitContainBtn.addEventListener('click', () => { newPostImageFit = 'contain'; updatePreviewFraming(); });
+    cropYSlider.addEventListener('input', e => {
+      newPostImagePosY = Number(e.target.value);
+      cropYValue.textContent = `${newPostImagePosY}%`;
+      updatePreviewFraming();
+    });
+
+    document.getElementById('postImageInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        newPostImageData = ev.target.result;
+        postImagePreview.src = newPostImageData;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('openNewPostBtn').addEventListener('click', () => {
+      if (!currentUser) {
+        openAuthModal('register');
+        showToast('Crée un compte ou connecte-toi pour poster une panne.', 'info');
+        return;
+      }
+      editingPostId = null;
+      postModalTitle.textContent = 'Poster une panne';
+      postModalSubmitBtn.textContent = "Publier l'annonce";
+      document.getElementById('newPostForm').reset();
+      setSelectedCategory('Électroménager');
+      closeCategoryMenu();
+      newPostImageData = 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
+      postImagePreview.src = newPostImageData;
+      newPostImageFit = 'cover';
+      newPostImagePosY = 50;
+      cropYSlider.value = 50;
+      cropYValue.textContent = '50%';
+      updatePreviewFraming();
+      newPostModal.classList.remove('hidden');
+    });
+
+    function openEditPostModal(post) {
+      editingPostId = post.id;
+      postModalTitle.textContent = "Modifier l'annonce";
+      postModalSubmitBtn.textContent = 'Enregistrer les modifications';
+      document.getElementById('postTitle').value = post.title;
+      document.getElementById('postBrand').value = post.brand || '';
+      document.getElementById('postDescription').value = post.description;
+      setSelectedCategory(post.category);
+      closeCategoryMenu();
+      newPostImageData = post.image;
+      postImagePreview.src = post.image;
+      newPostImageFit = post.imageFit || 'cover';
+      newPostImagePosY = typeof post.imagePosY === 'number' ? post.imagePosY : 50;
+      cropYSlider.value = newPostImagePosY;
+      cropYValue.textContent = `${newPostImagePosY}%`;
+      updatePreviewFraming();
+      newPostModal.classList.remove('hidden');
+    }
+
+    document.getElementById('closeNewPostModal').addEventListener('click', () => { editingPostId = null; newPostModal.classList.add('hidden'); });
+    document.getElementById('cancelNewPostBtn').addEventListener('click', () => { editingPostId = null; newPostModal.classList.add('hidden'); });
+
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+      pendingDeletePostId = null;
+      document.getElementById('deleteConfirmModal').classList.add('hidden');
+    });
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      if (!pendingDeletePostId) return;
+      posts = posts.filter(p => p.id !== pendingDeletePostId);
+      savePosts();
+      pendingDeletePostId = null;
+      selectedPostId = null;
+      document.getElementById('deleteConfirmModal').classList.add('hidden');
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+      updateStats();
+      renderPosts();
+      showToast('Annonce supprimée.', 'info');
+    });
+
+    document.getElementById('newPostForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!currentUser) return openAuthModal('login');
+      const formTitle = document.getElementById('postTitle').value.trim();
+      const formBrand = document.getElementById('postBrand').value.trim();
+      const formDesc = document.getElementById('postDescription').value.trim();
+      if (containsInappropriateLanguage(`${formTitle} ${formBrand} ${formDesc}`)) {
+        showToast('Annonce bloquée : merci de rester respectueux et d’éviter les insultes.', 'error');
+        return;
+      }
+      if (editingPostId) {
+        const post = posts.find(p => p.id === editingPostId);
+        if (post && post.authorEmail === currentUser.email) {
+          post.title = formTitle;
+          post.category = document.getElementById('postCategory').value;
+          post.brand = formBrand;
+          post.description = formDesc;
+          post.image = newPostImageData;
+          post.imageFit = newPostImageFit;
+          post.imagePosY = newPostImagePosY;
+          savePosts();
+          renderDetail(post.id);
+          renderPosts();
+          showToast('Annonce mise à jour !', 'success');
+        }
+        editingPostId = null;
+        newPostModal.classList.add('hidden');
+        return;
+      }
+      const newPost = {
+        id: 'p' + Date.now(),
+        title: formTitle,
+        category: document.getElementById('postCategory').value,
+        brand: formBrand,
+        description: formDesc,
+        author: currentUser.name,
+        authorEmail: currentUser.email,
+        createdAt: formatDateTime(),
+        status: 'Ouvert',
+        image: newPostImageData,
+        imageFit: newPostImageFit,
+        imagePosY: newPostImagePosY,
+        replies: []
+      };
+      posts.unshift(newPost);
+      savePosts();
+      newPostModal.classList.add('hidden');
+      activeTab = 'help';
+      activeStatus = 'Tous';
+      updateTabsUI();
+      renderFilters();
+      updateStats();
+      renderPosts();
+      showToast('Annonce publiée !', 'success');
+    });
+
+    // Modale Info / Préventions (lecture obligatoire 3s à l'arrivée)
+    const infoModal = document.getElementById('infoModal');
+    const ackInfoBtn = document.getElementById('ackInfoBtn');
+    const infoCountdownText = document.getElementById('infoCountdownText');
+    const closeInfoModalBtn = document.getElementById('closeInfoModal');
+    let infoTimer = null;
+    let infoRequiresAck = false;
+
+    function openInfoModal({ requireCountdown = false } = {}) {
+      infoRequiresAck = requireCountdown;
+      closeInfoModalBtn.classList.toggle('hidden', requireCountdown);
+      clearInterval(infoTimer);
+
+      if (requireCountdown) {
+        let remaining = 3;
+        ackInfoBtn.disabled = true;
+        ackInfoBtn.className = 'px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-sm font-bold transition cursor-not-allowed';
+        ackInfoBtn.textContent = `Compris (${remaining}s)`;
+        infoCountdownText.textContent = `Lecture obligatoire : ${remaining}s`;
+
+        infoTimer = setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            ackInfoBtn.textContent = `Compris (${remaining}s)`;
+            infoCountdownText.textContent = `Lecture obligatoire : ${remaining}s`;
+          } else {
+            clearInterval(infoTimer);
+            ackInfoBtn.disabled = false;
+            ackInfoBtn.className = 'px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold transition cursor-pointer';
+            ackInfoBtn.textContent = 'Compris';
+            infoCountdownText.textContent = 'Tu peux maintenant accéder au site';
+          }
+        }, 1000);
+      } else {
+        ackInfoBtn.disabled = false;
+        ackInfoBtn.className = 'px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold transition cursor-pointer';
+        ackInfoBtn.textContent = 'Compris';
+        infoCountdownText.textContent = 'Règles de sécurité et d’entraide';
+      }
+
+      infoModal.classList.remove('hidden');
+    }
+
+    function closeInfoModal() {
+      clearInterval(infoTimer);
+      infoRequiresAck = false;
+      infoModal.classList.add('hidden');
+    }
+
+    document.getElementById('openInfoBtn').addEventListener('click', () => openInfoModal({ requireCountdown: false }));
+    closeInfoModalBtn.addEventListener('click', () => {
+      if (!infoRequiresAck) closeInfoModal();
+    });
+    ackInfoBtn.addEventListener('click', () => {
+      if (!ackInfoBtn.disabled) closeInfoModal();
+    });
+    infoModal.addEventListener('click', (e) => {
+      if (e.target === infoModal && !infoRequiresAck) closeInfoModal();
+    });
+
+    function goBackToFeed() {
+      selectedPostId = null;
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+      renderPosts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('backToFeedBtn').addEventListener('click', goBackToFeed);
+    document.getElementById('logoBtn').addEventListener('click', goBackToFeed);
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderPosts();
+    });
+
+    document.getElementById('tabHelpRequests').addEventListener('click', () => {
+      activeTab = 'help';
+      activeStatus = 'Tous';
+      updateTabsUI();
+      renderFilters();
+      renderPosts();
+    });
+
+    document.getElementById('tabResolvedRequests').addEventListener('click', () => {
+      activeTab = 'resolved';
+      activeStatus = 'Résolu';
+      updateTabsUI();
+      renderFilters();
+      renderPosts();
+    });
+
+    document.getElementById('sortOrderBtn').addEventListener('click', () => {
+      sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
+      const btn = document.getElementById('sortOrderBtn');
+      const label = document.getElementById('sortOrderLabel');
+      if (sortOrder === 'oldest') {
+        label.textContent = 'Plus ancien';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-600 shadow-sm transition cursor-pointer inline-flex items-center gap-1';
+      } else {
+        label.textContent = 'Plus récent';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1';
+      }
+      renderPosts();
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      activeCategory = 'Toutes';
+      activeStatus = activeTab === 'resolved' ? 'Résolu' : 'Tous';
+      sortOrder = 'newest';
+      document.getElementById('sortOrderLabel').textContent = 'Plus récent';
+      document.getElementById('sortOrderBtn').className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      renderFilters();
+      renderPosts();
+    });
+
+    // Initialisation
+    updateAuthUI();
+    updateStats();
+    updateTabsUI();
+    renderFilters();
+    renderPosts();
+    openInfoModal({ requireCountdown: true });
+  </script>
+</body>
+</html>
