@@ -398,6 +398,37 @@
             Créer mon compte
           </button>
         </form>
+
+        <!-- Étape 2 : Vérification par code e-mail -->
+        <form id="authVerifyForm" class="hidden space-y-4">
+          <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200/80 text-xs text-blue-900 leading-relaxed">
+            Un code de confirmation à <strong>6 chiffres</strong> a été envoyé à <strong id="verifyEmailDisplay"></strong>.
+          </div>
+          <div>
+            <label for="authVerifyCode" class="block text-xs font-bold text-slate-700 mb-1.5">Code de confirmation</label>
+            <input
+              id="authVerifyCode"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              required
+              placeholder="Ex : 482910"
+              class="w-full px-3.5 py-3 text-center tracking-[0.35em] font-extrabold text-lg bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+            />
+          </div>
+          <button type="submit" id="authVerifySubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition cursor-pointer">
+            Confirmer et accéder
+          </button>
+          <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+            <button type="button" id="authBackToFormBtn" class="text-slate-500 hover:text-slate-800 font-semibold transition cursor-pointer">
+              ← Changer d'e-mail
+            </button>
+            <button type="button" id="authResendCodeBtn" class="text-blue-600 hover:text-blue-800 font-bold transition cursor-pointer">
+              Renvoyer un code
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -1234,9 +1265,71 @@
     }
 
     // =========================================================================
-    // MODALE AUTHENTIFICATION
+    // MODALE AUTHENTIFICATION + VÉRIFICATION E-MAIL (6 chiffres)
     // =========================================================================
+    // Pour l'envoi d'e-mails réels depuis GitHub Pages (gratuit), crée un compte
+    // sur https://www.emailjs.com/ puis remplace les 3 valeurs ci-dessous.
+    // Tant qu'elles ne sont pas renseignées, un code de test s'affiche à l'écran.
+    const EMAILJS_CONFIG = {
+      serviceId: 'YOUR_SERVICE_ID',
+      templateId: 'YOUR_TEMPLATE_ID',
+      publicKey: 'YOUR_PUBLIC_KEY'
+    };
+
     const authModalEl = document.getElementById('authModal');
+    const authFormEl = document.getElementById('authForm');
+    const authVerifyFormEl = document.getElementById('authVerifyForm');
+    const authTabsWrap = authFormEl.previousElementSibling.previousElementSibling;
+    let pendingAuth = null; // { mode, name, email, password, createdAt, code, expiresAt }
+
+    function generateVerificationCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function isEmailJsConfigured() {
+      return (
+        EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.serviceId !== 'YOUR_SERVICE_ID' &&
+        EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.templateId !== 'YOUR_TEMPLATE_ID' &&
+        EMAILJS_CONFIG.publicKey && EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY'
+      );
+    }
+
+    async function sendVerificationEmail(toEmail, toName, code) {
+      if (!isEmailJsConfigured()) {
+        // Mode démo tant que les clés EmailJS ne sont pas ajoutées
+        return { sent: false, demo: true };
+      }
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: EMAILJS_CONFIG.serviceId,
+          template_id: EMAILJS_CONFIG.templateId,
+          user_id: EMAILJS_CONFIG.publicKey,
+          template_params: {
+            to_email: toEmail,
+            to_name: toName || toEmail,
+            code: code
+          }
+        })
+      });
+      if (!res.ok) throw new Error('Échec de l’envoi du mail');
+      return { sent: true, demo: false };
+    }
+
+    function showAuthStep(step) {
+      const isVerify = step === 'verify';
+      authFormEl.classList.toggle('hidden', isVerify);
+      authVerifyFormEl.classList.toggle('hidden', !isVerify);
+      if (authTabsWrap) authTabsWrap.classList.toggle('hidden', isVerify);
+      document.getElementById('authError').classList.add('hidden');
+      if (isVerify && pendingAuth) {
+        document.getElementById('authModalTitle').textContent = 'Vérifier ton e-mail';
+        document.getElementById('verifyEmailDisplay').textContent = pendingAuth.email;
+        document.getElementById('authVerifyCode').value = '';
+        setTimeout(() => document.getElementById('authVerifyCode').focus(), 50);
+      }
+    }
 
     function openAuthModal(mode = 'register') {
       authMode = mode;
@@ -1251,6 +1344,8 @@
       document.getElementById('authTabLogin').className = !isReg
         ? 'py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer'
         : 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      pendingAuth = null;
+      showAuthStep('form');
       document.getElementById('authError').classList.add('hidden');
       authModalEl.classList.remove('hidden');
       syncBodyScrollLock();
@@ -1274,7 +1369,35 @@
       if (e.target === authModalEl) closeAuthModal();
     });
 
-    document.getElementById('authForm').addEventListener('submit', e => {
+    async function startEmailVerification(data) {
+      const code = generateVerificationCode();
+      pendingAuth = {
+        ...data,
+        code,
+        expiresAt: Date.now() + 10 * 60 * 1000 // valable 10 min
+      };
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const prevText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Envoi du code...';
+      try {
+        const result = await sendVerificationEmail(pendingAuth.email, pendingAuth.name, code);
+        showAuthStep('verify');
+        if (result.demo) {
+          showToast(`Mode test (EmailJS non configuré) — Code : ${code}`, 'info');
+        } else {
+          showToast('Code de confirmation envoyé par e-mail !', 'success');
+        }
+      } catch (err) {
+        pendingAuth = null;
+        showAuthError("Impossible d'envoyer l'e-mail de confirmation. Vérifie l'adresse et ta configuration EmailJS.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevText;
+      }
+    }
+
+    document.getElementById('authForm').addEventListener('submit', async e => {
       e.preventDefault();
       const email = document.getElementById('authEmail').value.trim().toLowerCase();
       const password = document.getElementById('authPassword').value;
@@ -1283,25 +1406,81 @@
       if (authMode === 'register') {
         if (!name) return showAuthError('Indique ton nom ou pseudo.');
         if (users.some(u => u.email === email)) return showAuthError('Un compte existe déjà avec cet e-mail.');
-        const createdAt = formatDateTime();
-        const newUser = { name, email, password, createdAt };
-        users.push(newUser);
-        saveUsers();
-        currentUser = { name, email, createdAt };
-        saveCurrentUser();
-        updateAuthUI();
-        closeAuthModal();
-        showToast(`Bienvenue ${name} !`, 'success');
+        await startEmailVerification({ mode: 'register', name, email, password, createdAt: formatDateTime() });
       } else {
         const found = users.find(u => u.email === email && u.password === password);
         if (!found) return showAuthError('E-mail ou mot de passe incorrect.');
-        const createdAt = found.createdAt || 'Date non renseignée';
-        currentUser = { name: found.name, email: found.email, createdAt };
+        await startEmailVerification({
+          mode: 'login',
+          name: found.name,
+          email: found.email,
+          password: found.password,
+          createdAt: found.createdAt || 'Date non renseignée'
+        });
+      }
+    });
+
+    document.getElementById('authBackToFormBtn').addEventListener('click', () => {
+      openAuthModal(pendingAuth ? pendingAuth.mode : authMode);
+    });
+
+    document.getElementById('authResendCodeBtn').addEventListener('click', async () => {
+      if (!pendingAuth) return;
+      const btn = document.getElementById('authResendCodeBtn');
+      btn.disabled = true;
+      btn.textContent = 'Envoi...';
+      try {
+        const newCode = generateVerificationCode();
+        pendingAuth.code = newCode;
+        pendingAuth.expiresAt = Date.now() + 10 * 60 * 1000;
+        const result = await sendVerificationEmail(pendingAuth.email, pendingAuth.name, newCode);
+        if (result.demo) {
+          showToast(`Mode test — Nouveau code : ${newCode}`, 'info');
+        } else {
+          showToast('Nouveau code envoyé par e-mail !', 'success');
+        }
+      } catch (err) {
+        showAuthError("Impossible de renvoyer le code pour le moment.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Renvoyer un code';
+      }
+    });
+
+    authVerifyFormEl.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!pendingAuth) return;
+      const entered = document.getElementById('authVerifyCode').value.trim();
+      if (Date.now() > pendingAuth.expiresAt) {
+        return showAuthError('Ce code a expiré. Clique sur « Renvoyer un code ».');
+      }
+      if (entered !== pendingAuth.code) {
+        return showAuthError('Code incorrect. Vérifie ton e-mail et réessaie.');
+      }
+
+      if (pendingAuth.mode === 'register') {
+        const newUser = {
+          name: pendingAuth.name,
+          email: pendingAuth.email,
+          password: pendingAuth.password,
+          createdAt: pendingAuth.createdAt,
+          verified: true
+        };
+        users.push(newUser);
+        saveUsers();
+        currentUser = { name: newUser.name, email: newUser.email, createdAt: newUser.createdAt };
         saveCurrentUser();
         updateAuthUI();
         closeAuthModal();
-        showToast(`Bon retour ${found.name} !`, 'success');
+        showToast(`E-mail confirmé ! Bienvenue ${newUser.name} !`, 'success');
+      } else {
+        currentUser = { name: pendingAuth.name, email: pendingAuth.email, createdAt: pendingAuth.createdAt };
+        saveCurrentUser();
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`E-mail confirmé ! Bon retour ${pendingAuth.name} !`, 'success');
       }
+      pendingAuth = null;
       if (selectedPostId) renderDetail(selectedPostId);
     });
 
