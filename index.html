@@ -576,6 +576,45 @@
   </div>
 
   <script>
+
+    
+    const VAPID_PUBLIC_KEY = 'TA_CLE_PUBLIQUE_VAPID_ICI';
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+async function subscribeToPush() {
+  if (!supabaseClient || !currentUser || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+    });
+    const subJson = sub.toJSON();
+    await supabaseClient.from('push_subscriptions').upsert(
+      {
+        user_email: currentUser.email.toLowerCase(),
+        endpoint: subJson.endpoint,
+        p256dh: subJson.keys.p256dh,
+        auth: subJson.keys.auth
+      },
+      { onConflict: 'endpoint' }
+    );
+  } catch (err) {
+    console.warn('Erreur abonnement push:', err);
+  }
+}
+
+    
     // =========================================================================
     // CONSTANTES & STOCKAGE LOCAL
     // =========================================================================
