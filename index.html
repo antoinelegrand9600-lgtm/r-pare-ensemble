@@ -7,7 +7,15 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232563eb%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234f46e5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M22%2042l20-20m-5-5l10%2010m-25%205l-7%207a4.2%204.2%200%20006%206l7-7m7-15a7.5%207.5%200%200110.6%2010.6l-5.5%205.5-10.6-10.6%205.5-5.5z%22/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232563eb%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234f46e5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M22%2042l20-20m-5-5l10%2010m-25%205l-7%207a4.2%204.2%200%20006%206l7-7m7-15a7.5%207.5%200%200110.6%2010.6l-5.5%205.5-10.6-10.6%205.5-5.5z%22/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Répar'Ensemble" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Sign-In (Connexion avec Gmail) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Cloudflare Turnstile (Captcha anti-bot) -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -83,6 +91,20 @@
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="resolvedCountDesktop">0</span> résolues
           </div>
+
+          <!-- Bouton Notifications (PWA) -->
+          <button
+            id="enableNotifBtn"
+            type="button"
+            class="inline-flex items-center justify-center w-[38px] sm:w-[42px] h-[38px] sm:h-[42px] rounded-xl sm:rounded-2xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-slate-600 hover:text-blue-700 transition cursor-pointer shrink-0 relative"
+            title="Activer les notifications"
+            aria-label="Activer les notifications"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+            </svg>
+            <span id="notifStatusDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          </button>
 
           <!-- Bouton Info / Préventions -->
           <button
@@ -311,9 +333,39 @@
           </div>
         </div>
 
-        <div>
-          <label for="postDescription" class="block text-xs font-bold text-slate-700 mb-1.5">Description du problème *</label>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="postDescription" class="block text-xs font-bold text-slate-700">Description du problème *</label>
+            <button
+              type="button"
+              id="aiImproveDescBtn"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200/80 text-blue-700 text-[11px] font-bold transition cursor-pointer shrink-0"
+            >
+              <span>✨</span>
+              <span>M'aider à préciser</span>
+            </button>
+          </div>
           <textarea id="postDescription" rows="3" required placeholder="Explique ce qui se passe, les symptômes, ce que tu as déjà essayé..." class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"></textarea>
+
+          <!-- Panneau d'aide à la rédaction (questions courtes locales ou via Cloudflare Worker IA) -->
+          <div id="aiHelperPanel" class="hidden rounded-2xl bg-gradient-to-br from-blue-50/90 to-indigo-50/80 border border-blue-200/80 p-3.5 space-y-3 animate-fade-in">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-blue-900">✨ Complète ton annonce en 3 questions rapides</div>
+                <p id="aiHelperSubtitle" class="text-[11px] text-blue-700/90 mt-0.5">Réponds en quelques mots, on structure la description automatiquement.</p>
+              </div>
+              <button type="button" id="aiCloseHelperBtn" class="w-6 h-6 rounded-lg bg-white/80 hover:bg-white text-slate-500 hover:text-slate-800 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0" aria-label="Fermer l'aide">✕</button>
+            </div>
+            <div id="aiQuestionsList" class="space-y-2.5"></div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" id="aiCancelHelperBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
+                Annuler
+              </button>
+              <button type="button" id="aiApplyAnswersBtn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                Compléter ma description
+              </button>
+            </div>
+          </div>
         </div>
 
         <div>
@@ -381,7 +433,32 @@
 
         <div id="authError" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
 
+        <!-- Connexion rapide avec Google / Gmail -->
+        <div class="space-y-2.5">
+          <div id="googleBtnContainer" class="flex justify-center"></div>
+          <button
+            type="button"
+            id="googleFallbackBtn"
+            class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            Continuer avec Google / Gmail
+          </button>
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">ou par e-mail</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+          </div>
+        </div>
+
         <form id="authForm" class="space-y-3.5">
+          <!-- Champ honeypot anti-bot (caché aux humains) -->
+          <input id="authWebsite" type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" />
           <div id="authNameWrap">
             <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo</label>
             <input id="authName" type="text" placeholder="Ex: Camille R." class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
@@ -394,40 +471,21 @@
             <label for="authPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Mot de passe</label>
             <input id="authPassword" type="password" required minlength="6" placeholder="6 caractères minimum" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
           </div>
+
+          <!-- Captcha Cloudflare Turnstile -->
+          <div id="turnstileContainer" class="flex justify-center pt-1"></div>
+
+          <!-- Captcha visuel de secours (mode test si Turnstile n'est pas configuré) -->
+          <div id="fallbackCaptchaWrap" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="fallbackCaptchaCheck" type="checkbox" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+              <span>Je ne suis pas un robot <span class="text-[10px] text-slate-400 font-normal">(vérification locale)</span></span>
+            </label>
+          </div>
+
           <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
             Créer mon compte
           </button>
-        </form>
-
-        <!-- Étape 2 : Vérification par code e-mail -->
-        <form id="authVerifyForm" class="hidden space-y-4">
-          <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200/80 text-xs text-blue-900 leading-relaxed">
-            Un code de confirmation à <strong>6 chiffres</strong> a été envoyé à <strong id="verifyEmailDisplay"></strong>.
-          </div>
-          <div>
-            <label for="authVerifyCode" class="block text-xs font-bold text-slate-700 mb-1.5">Code de confirmation</label>
-            <input
-              id="authVerifyCode"
-              type="text"
-              inputmode="numeric"
-              maxlength="6"
-              autocomplete="one-time-code"
-              required
-              placeholder="Ex : 482910"
-              class="w-full px-3.5 py-3 text-center tracking-[0.35em] font-extrabold text-lg bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-            />
-          </div>
-          <button type="submit" id="authVerifySubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition cursor-pointer">
-            Confirmer et accéder
-          </button>
-          <div class="flex items-center justify-between gap-2 pt-1 text-xs">
-            <button type="button" id="authBackToFormBtn" class="text-slate-500 hover:text-slate-800 font-semibold transition cursor-pointer">
-              ← Changer d'e-mail
-            </button>
-            <button type="button" id="authResendCodeBtn" class="text-blue-600 hover:text-blue-800 font-bold transition cursor-pointer">
-              Renvoyer un code
-            </button>
-          </div>
         </form>
       </div>
     </div>
@@ -1105,6 +1163,7 @@
           renderDetail(post.id);
           renderPosts();
           showToast('Solution validée ! L’annonce passe en Résolu.', 'success');
+          sendLocalNotification("Panne résolue !", `Une solution a été validée sur « ${post.title} ».`);
         });
       });
 
@@ -1261,73 +1320,126 @@
         renderDetail(post.id);
         renderPosts();
         showToast('Ta réponse a été publiée !', 'success');
+        sendLocalNotification("Nouvelle réponse", `${currentUser.name} a répondu sur « ${post.title} ».`);
       });
     }
 
     // =========================================================================
-    // MODALE AUTHENTIFICATION + VÉRIFICATION E-MAIL (6 chiffres)
+    // MODALE AUTHENTIFICATION : GOOGLE (GMAIL) + CAPTCHA CLOUDFLARE TURNSTILE
     // =========================================================================
-    // Pour l'envoi d'e-mails réels depuis GitHub Pages (gratuit), crée un compte
-    // sur https://www.emailjs.com/ puis remplace les 3 valeurs ci-dessous.
-    // Tant qu'elles ne sont pas renseignées, un code de test s'affiche à l'écran.
-    const EMAILJS_CONFIG = {
-      serviceId: 'YOUR_SERVICE_ID',
-      templateId: 'YOUR_TEMPLATE_ID',
-      publicKey: 'YOUR_PUBLIC_KEY'
-    };
+    // 1. Pour activer la vraie connexion Google / Gmail :
+    //    Crée un ID client OAuth 2.0 sur https://console.cloud.google.com/
+    //    (Autorise l'URL de ton site GitHub Pages dans "Origines JavaScript autorisées")
+    //    puis remplace 'YOUR_GOOGLE_CLIENT_ID' ci-dessous.
+    const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID';
+
+    // 2. Pour activer le vrai captcha Cloudflare Turnstile (gratuit) :
+    //    Crée un site sur https://dash.cloudflare.com/ > Turnstile
+    //    puis remplace 'YOUR_TURNSTILE_SITE_KEY' ci-dessous.
+    const TURNSTILE_SITE_KEY = 'YOUR_TURNSTILE_SITE_KEY';
 
     const authModalEl = document.getElementById('authModal');
     const authFormEl = document.getElementById('authForm');
-    const authVerifyFormEl = document.getElementById('authVerifyForm');
-    const authTabsWrap = authFormEl.previousElementSibling.previousElementSibling;
-    let pendingAuth = null; // { mode, name, email, password, createdAt, code, expiresAt }
+    let turnstileWidgetId = null;
+    let turnstileToken = '';
+    let googleInitialized = false;
 
-    function generateVerificationCode() {
-      return String(Math.floor(100000 + Math.random() * 900000));
+    function isGoogleConfigured() {
+      return GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID';
     }
 
-    function isEmailJsConfigured() {
-      return (
-        EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.serviceId !== 'YOUR_SERVICE_ID' &&
-        EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.templateId !== 'YOUR_TEMPLATE_ID' &&
-        EMAILJS_CONFIG.publicKey && EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY'
+    function isTurnstileConfigured() {
+      return TURNSTILE_SITE_KEY && TURNSTILE_SITE_KEY !== 'YOUR_TURNSTILE_SITE_KEY';
+    }
+
+    function decodeJwtPayload(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
       );
+      return JSON.parse(jsonPayload);
     }
 
-    async function sendVerificationEmail(toEmail, toName, code) {
-      if (!isEmailJsConfigured()) {
-        // Mode démo tant que les clés EmailJS ne sont pas ajoutées
-        return { sent: false, demo: true };
+    function handleGoogleCredential(response) {
+      try {
+        const payload = decodeJwtPayload(response.credential);
+        const email = (payload.email || '').toLowerCase();
+        const name = payload.name || email.split('@')[0] || 'Membre Google';
+        const existing = users.find(u => u.email === email);
+        const createdAt = existing ? existing.createdAt : formatDateTime();
+        if (!existing) {
+          users.push({ name, email, password: '', provider: 'google', verified: true, createdAt });
+          saveUsers();
+        }
+        currentUser = { name, email, provider: 'google', createdAt };
+        saveCurrentUser();
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`Connecté avec Google (${name}) !`, 'success');
+        if (selectedPostId) renderDetail(selectedPostId);
+      } catch (err) {
+        showAuthError('Impossible de valider la connexion Google. Réessaie.');
       }
-      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          service_id: EMAILJS_CONFIG.serviceId,
-          template_id: EMAILJS_CONFIG.templateId,
-          user_id: EMAILJS_CONFIG.publicKey,
-          template_params: {
-            to_email: toEmail,
-            to_name: toName || toEmail,
-            code: code
-          }
-        })
-      });
-      if (!res.ok) throw new Error('Échec de l’envoi du mail');
-      return { sent: true, demo: false };
     }
 
-    function showAuthStep(step) {
-      const isVerify = step === 'verify';
-      authFormEl.classList.toggle('hidden', isVerify);
-      authVerifyFormEl.classList.toggle('hidden', !isVerify);
-      if (authTabsWrap) authTabsWrap.classList.toggle('hidden', isVerify);
-      document.getElementById('authError').classList.add('hidden');
-      if (isVerify && pendingAuth) {
-        document.getElementById('authModalTitle').textContent = 'Vérifier ton e-mail';
-        document.getElementById('verifyEmailDisplay').textContent = pendingAuth.email;
-        document.getElementById('authVerifyCode').value = '';
-        setTimeout(() => document.getElementById('authVerifyCode').focus(), 50);
+    function initGoogleSignIn() {
+      const container = document.getElementById('googleBtnContainer');
+      const fallbackBtn = document.getElementById('googleFallbackBtn');
+      if (!isGoogleConfigured()) {
+        container.classList.add('hidden');
+        fallbackBtn.classList.remove('hidden');
+        return;
+      }
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        if (!googleInitialized) {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredential
+          });
+          googleInitialized = true;
+        }
+        container.innerHTML = '';
+        container.classList.remove('hidden');
+        fallbackBtn.classList.add('hidden');
+        window.google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'pill',
+          width: 320
+        });
+      } else {
+        container.classList.add('hidden');
+        fallbackBtn.classList.remove('hidden');
+      }
+    }
+
+    function initTurnstileCaptcha() {
+      const container = document.getElementById('turnstileContainer');
+      const fallbackWrap = document.getElementById('fallbackCaptchaWrap');
+      const fallbackCheck = document.getElementById('fallbackCaptchaCheck');
+      turnstileToken = '';
+      if (fallbackCheck) fallbackCheck.checked = false;
+
+      if (!isTurnstileConfigured()) {
+        container.classList.add('hidden');
+        fallbackWrap.classList.remove('hidden');
+        return;
+      }
+
+      fallbackWrap.classList.add('hidden');
+      container.classList.remove('hidden');
+      if (window.turnstile) {
+        if (turnstileWidgetId !== null) {
+          try { window.turnstile.reset(turnstileWidgetId); } catch {}
+        } else {
+          turnstileWidgetId = window.turnstile.render(container, {
+            sitekey: TURNSTILE_SITE_KEY,
+            callback: (token) => { turnstileToken = token; },
+            'expired-callback': () => { turnstileToken = ''; }
+          });
+        }
       }
     }
 
@@ -1344,11 +1456,11 @@
       document.getElementById('authTabLogin').className = !isReg
         ? 'py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer'
         : 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-      pendingAuth = null;
-      showAuthStep('form');
       document.getElementById('authError').classList.add('hidden');
       authModalEl.classList.remove('hidden');
       syncBodyScrollLock();
+      initGoogleSignIn();
+      initTurnstileCaptcha();
     }
 
     function closeAuthModal() {
@@ -1362,6 +1474,14 @@
       el.classList.remove('hidden');
     }
 
+    document.getElementById('googleFallbackBtn').addEventListener('click', () => {
+      if (!isGoogleConfigured()) {
+        showAuthError("Mode test : ajoute ton Client ID Google dans GOOGLE_CLIENT_ID pour activer la vraie connexion Gmail.");
+        return;
+      }
+      initGoogleSignIn();
+    });
+
     document.getElementById('authTabRegister').addEventListener('click', () => openAuthModal('register'));
     document.getElementById('authTabLogin').addEventListener('click', () => openAuthModal('login'));
     document.getElementById('closeAuthModal').addEventListener('click', closeAuthModal);
@@ -1369,36 +1489,23 @@
       if (e.target === authModalEl) closeAuthModal();
     });
 
-    async function startEmailVerification(data) {
-      const code = generateVerificationCode();
-      pendingAuth = {
-        ...data,
-        code,
-        expiresAt: Date.now() + 10 * 60 * 1000 // valable 10 min
-      };
-      const submitBtn = document.getElementById('authSubmitBtn');
-      const prevText = submitBtn.textContent;
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Envoi du code...';
-      try {
-        const result = await sendVerificationEmail(pendingAuth.email, pendingAuth.name, code);
-        showAuthStep('verify');
-        if (result.demo) {
-          showToast(`Mode test (EmailJS non configuré) — Code : ${code}`, 'info');
-        } else {
-          showToast('Code de confirmation envoyé par e-mail !', 'success');
-        }
-      } catch (err) {
-        pendingAuth = null;
-        showAuthError("Impossible d'envoyer l'e-mail de confirmation. Vérifie l'adresse et ta configuration EmailJS.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = prevText;
-      }
-    }
-
-    document.getElementById('authForm').addEventListener('submit', async e => {
+    authFormEl.addEventListener('submit', e => {
       e.preventDefault();
+      // 1. Vérification honeypot anti-bot
+      if (document.getElementById('authWebsite').value.trim() !== '') {
+        return;
+      }
+      // 2. Vérification Captcha (Turnstile ou case locale)
+      if (isTurnstileConfigured()) {
+        if (!turnstileToken) {
+          return showAuthError('Merci de valider le captcha « Je ne suis pas un robot ».');
+        }
+      } else {
+        if (!document.getElementById('fallbackCaptchaCheck').checked) {
+          return showAuthError('Merci de cocher « Je ne suis pas un robot ».');
+        }
+      }
+
       const email = document.getElementById('authEmail').value.trim().toLowerCase();
       const password = document.getElementById('authPassword').value;
       const name = document.getElementById('authName').value.trim();
@@ -1406,81 +1513,25 @@
       if (authMode === 'register') {
         if (!name) return showAuthError('Indique ton nom ou pseudo.');
         if (users.some(u => u.email === email)) return showAuthError('Un compte existe déjà avec cet e-mail.');
-        await startEmailVerification({ mode: 'register', name, email, password, createdAt: formatDateTime() });
+        const createdAt = formatDateTime();
+        const newUser = { name, email, password, createdAt };
+        users.push(newUser);
+        saveUsers();
+        currentUser = { name, email, createdAt };
+        saveCurrentUser();
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`Bienvenue ${name} !`, 'success');
       } else {
         const found = users.find(u => u.email === email && u.password === password);
         if (!found) return showAuthError('E-mail ou mot de passe incorrect.');
-        await startEmailVerification({
-          mode: 'login',
-          name: found.name,
-          email: found.email,
-          password: found.password,
-          createdAt: found.createdAt || 'Date non renseignée'
-        });
-      }
-    });
-
-    document.getElementById('authBackToFormBtn').addEventListener('click', () => {
-      openAuthModal(pendingAuth ? pendingAuth.mode : authMode);
-    });
-
-    document.getElementById('authResendCodeBtn').addEventListener('click', async () => {
-      if (!pendingAuth) return;
-      const btn = document.getElementById('authResendCodeBtn');
-      btn.disabled = true;
-      btn.textContent = 'Envoi...';
-      try {
-        const newCode = generateVerificationCode();
-        pendingAuth.code = newCode;
-        pendingAuth.expiresAt = Date.now() + 10 * 60 * 1000;
-        const result = await sendVerificationEmail(pendingAuth.email, pendingAuth.name, newCode);
-        if (result.demo) {
-          showToast(`Mode test — Nouveau code : ${newCode}`, 'info');
-        } else {
-          showToast('Nouveau code envoyé par e-mail !', 'success');
-        }
-      } catch (err) {
-        showAuthError("Impossible de renvoyer le code pour le moment.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Renvoyer un code';
-      }
-    });
-
-    authVerifyFormEl.addEventListener('submit', e => {
-      e.preventDefault();
-      if (!pendingAuth) return;
-      const entered = document.getElementById('authVerifyCode').value.trim();
-      if (Date.now() > pendingAuth.expiresAt) {
-        return showAuthError('Ce code a expiré. Clique sur « Renvoyer un code ».');
-      }
-      if (entered !== pendingAuth.code) {
-        return showAuthError('Code incorrect. Vérifie ton e-mail et réessaie.');
-      }
-
-      if (pendingAuth.mode === 'register') {
-        const newUser = {
-          name: pendingAuth.name,
-          email: pendingAuth.email,
-          password: pendingAuth.password,
-          createdAt: pendingAuth.createdAt,
-          verified: true
-        };
-        users.push(newUser);
-        saveUsers();
-        currentUser = { name: newUser.name, email: newUser.email, createdAt: newUser.createdAt };
+        const createdAt = found.createdAt || 'Date non renseignée';
+        currentUser = { name: found.name, email: found.email, createdAt };
         saveCurrentUser();
         updateAuthUI();
         closeAuthModal();
-        showToast(`E-mail confirmé ! Bienvenue ${newUser.name} !`, 'success');
-      } else {
-        currentUser = { name: pendingAuth.name, email: pendingAuth.email, createdAt: pendingAuth.createdAt };
-        saveCurrentUser();
-        updateAuthUI();
-        closeAuthModal();
-        showToast(`E-mail confirmé ! Bon retour ${pendingAuth.name} !`, 'success');
+        showToast(`Bon retour ${found.name} !`, 'success');
       }
-      pendingAuth = null;
       if (selectedPostId) renderDetail(selectedPostId);
     });
 
@@ -1596,6 +1647,136 @@
       }
     });
 
+    // =========================================================================
+    // AIDE À LA RÉDACTION D'ANNONCE (LOCAL + PRÊT POUR CLOUDFLARE WORKER IA)
+    // =========================================================================
+    // Plus tard, quand tu auras créé ton Cloudflare Worker, colle son URL ici :
+    // ex. 'https://repar-ai.ton-compte.workers.dev'
+    const AI_WORKER_URL = '';
+
+    const AI_LOCAL_QUESTIONS = {
+      'Électroménager': [
+        'Y a-t-il un voyant allumé, un écran ou un code erreur ?',
+        'Entends-tu un bruit inhabituel (bip, clic, moteur qui force) ?',
+        'As-tu déjà débranché l’appareil ou vérifié le filtre / fusible ?'
+      ],
+      'Téléphone / PC': [
+        'Est-ce arrivé après une chute, de l’eau ou une mise à jour ?',
+        'Est-ce qu’il s’allume ou vibre encore quand tu le branches ?',
+        'As-tu déjà testé un autre câble ou chargeur ?'
+      ],
+      'Auto / Vélo': [
+        'La panne arrive à froid, à chaud ou tout le temps ?',
+        'Y a-t-il un voyant, un jeu mécanique ou un bruit particulier ?',
+        'As-tu déjà repéré une pièce usée, desserrée ou qui fuit ?'
+      ],
+      'Bricolage': [
+        'S’agit-il d’un outil électrique, sur batterie ou manuel ?',
+        'La panne est-elle apparue brusquement ou petit à petit ?',
+        'As-tu déjà ouvert ou nettoyé la zone concernée ?'
+      ],
+      'Autre': [
+        'Quels signes vois-tu ou entends-tu exactement ?',
+        'Quand et comment la panne a-t-elle commencé ?',
+        'Qu’as-tu déjà essayé pour vérifier le problème ?'
+      ]
+    };
+
+    const aiImproveDescBtn = document.getElementById('aiImproveDescBtn');
+    const aiHelperPanel = document.getElementById('aiHelperPanel');
+    const aiHelperSubtitle = document.getElementById('aiHelperSubtitle');
+    const aiQuestionsList = document.getElementById('aiQuestionsList');
+    const aiCloseHelperBtn = document.getElementById('aiCloseHelperBtn');
+    const aiCancelHelperBtn = document.getElementById('aiCancelHelperBtn');
+    const aiApplyAnswersBtn = document.getElementById('aiApplyAnswersBtn');
+    let currentAiQuestions = [];
+
+    function hideAiHelper() {
+      aiHelperPanel.classList.add('hidden');
+      aiQuestionsList.innerHTML = '';
+      currentAiQuestions = [];
+    }
+
+    function renderAiQuestions(questions, isRemote = false) {
+      currentAiQuestions = questions;
+      aiHelperSubtitle.textContent = isRemote
+        ? 'Questions personnalisées par l’IA selon ton appareil.'
+        : 'Réponds en quelques mots, on structure la description automatiquement.';
+      aiQuestionsList.innerHTML = questions.map((q, idx) => `
+        <div class="space-y-1">
+          <label class="block text-[11px] font-bold text-slate-700">${escapeHtml(q)}</label>
+          <input
+            type="text"
+            data-ai-q="${idx}"
+            placeholder="Ta réponse (ou laisse vide)..."
+            class="w-full px-3 py-2 text-[14px] sm:text-xs bg-white border border-blue-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500"
+          />
+        </div>
+      `).join('');
+      aiHelperPanel.classList.remove('hidden');
+      const firstInput = aiQuestionsList.querySelector('input');
+      if (firstInput) firstInput.focus();
+    }
+
+    aiImproveDescBtn.addEventListener('click', async () => {
+      const category = document.getElementById('postCategory').value || 'Autre';
+      const brand = document.getElementById('postBrand').value.trim();
+      const desc = document.getElementById('postDescription').value.trim();
+
+      if (AI_WORKER_URL) {
+        aiImproveDescBtn.disabled = true;
+        const prevHtml = aiImproveDescBtn.innerHTML;
+        aiImproveDescBtn.innerHTML = '<span>⏳</span><span>Analyse...</span>';
+        try {
+          const res = await fetch(AI_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category, brand, description: desc })
+          });
+          const data = await res.json();
+          if (Array.isArray(data.questions) && data.questions.length > 0) {
+            renderAiQuestions(data.questions.slice(0, 3), true);
+            return;
+          }
+        } catch (err) {
+          showToast('IA indisponible, passage aux questions rapides.', 'info');
+        } finally {
+          aiImproveDescBtn.disabled = false;
+          aiImproveDescBtn.innerHTML = prevHtml;
+        }
+      }
+
+      const fallbackQuestions = AI_LOCAL_QUESTIONS[category] || AI_LOCAL_QUESTIONS['Autre'];
+      renderAiQuestions(fallbackQuestions, false);
+    });
+
+    aiCloseHelperBtn.addEventListener('click', hideAiHelper);
+    aiCancelHelperBtn.addEventListener('click', hideAiHelper);
+
+    aiApplyAnswersBtn.addEventListener('click', () => {
+      const descEl = document.getElementById('postDescription');
+      const baseDesc = descEl.value.trim();
+      const details = [];
+
+      currentAiQuestions.forEach((q, idx) => {
+        const input = aiQuestionsList.querySelector(`input[data-ai-q="${idx}"]`);
+        const val = input ? input.value.trim() : '';
+        if (val) {
+          details.push(`- ${q} : ${val}`);
+        }
+      });
+
+      if (details.length === 0) {
+        showToast('Réponds à au moins une question pour compléter la description.', 'info');
+        return;
+      }
+
+      const block = details.join('\n');
+      descEl.value = baseDesc ? `${baseDesc}\n\nPrécisions :\n${block}` : `Précisions :\n${block}`;
+      hideAiHelper();
+      showToast('Description complétée !', 'success');
+    });
+
     function updatePreviewFraming() {
       postImagePreview.className = newPostImageFit === 'contain'
         ? 'w-full h-full object-contain bg-slate-100'
@@ -1641,6 +1822,7 @@
       document.getElementById('newPostForm').reset();
       setSelectedCategory('Électroménager');
       closeCategoryMenu();
+      hideAiHelper();
       newPostImageData = 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
       postImagePreview.src = newPostImageData;
       newPostImageFit = 'cover';
@@ -1889,7 +2071,74 @@
       renderPosts();
     });
 
+    // =========================================================================
+    // PWA (SERVICE WORKER) & NOTIFICATIONS LOCALES
+    // =========================================================================
+    let swRegistration = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => { swRegistration = reg; })
+          .catch(() => {});
+      });
+    }
+
+    const enableNotifBtn = document.getElementById('enableNotifBtn');
+    const notifStatusDot = document.getElementById('notifStatusDot');
+
+    function updateNotifBtnUI() {
+      if (!('Notification' in window)) {
+        enableNotifBtn.classList.add('hidden');
+        return;
+      }
+      const granted = Notification.permission === 'granted';
+      notifStatusDot.classList.toggle('hidden', !granted);
+      enableNotifBtn.title = granted
+        ? 'Notifications activées'
+        : 'Activer les notifications';
+    }
+
+    function sendLocalNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const options = {
+        body,
+        icon: './icon.svg',
+        badge: './icon.svg'
+      };
+      if (swRegistration && swRegistration.showNotification) {
+        swRegistration.showNotification(title, options);
+      } else {
+        try { new Notification(title, options); } catch {}
+      }
+    }
+
+    enableNotifBtn.addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        showToast("Ton navigateur ne supporte pas les notifications.", 'error');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        sendLocalNotification("Répar'Ensemble", "Les notifications sont bien activées sur cet appareil !");
+        showToast('Notification de test envoyée !', 'success');
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        showToast("Notifications bloquées dans les réglages du navigateur.", 'error');
+        return;
+      }
+      const result = await Notification.requestPermission();
+      updateNotifBtnUI();
+      if (result === 'granted') {
+        sendLocalNotification("Répar'Ensemble", "Super ! Tu recevras les alertes de réponse.");
+        showToast('Notifications activées !', 'success');
+      } else {
+        showToast('Notifications non activées.', 'info');
+      }
+    });
+
     // Initialisation
+    updateNotifBtnUI();
     updateAuthUI();
     updateStats();
     updateTabsUI();
