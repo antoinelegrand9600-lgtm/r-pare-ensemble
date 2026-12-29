@@ -79,3 +79,33 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+
+  let data = { title: "Répar'Ensemble", body: "Nouvelle activité sur ton annonce", url: "./" };
+  try {
+    data = { ...data, ...event.data.json() };
+  } catch {
+    data.body = event.data.text();
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: './icon.svg',
+      badge: './icon.svg',
+      data: { url: data.url || './' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      if (clients.length > 0) return clients[0].focus();
+      return self.clients.openWindow(targetUrl);
+    })
+  );
+});
