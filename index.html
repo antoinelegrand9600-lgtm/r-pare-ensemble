@@ -1613,7 +1613,19 @@
     }
 
     document.getElementById('backToFeedBtn').addEventListener('click', goBackToFeed);
-    document.getElementById('logoBtn').addEventListener('click', goBackToFeed);
+    document.getElementById('logoBtn').addEventListener('click', () => {
+      activeTab = 'help';
+      activeCategory = 'Toutes';
+      activeStatus = 'Tous';
+      sortOrder = 'newest';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortOrderLabel').textContent = 'Plus récent';
+      document.getElementById('sortOrderBtn').className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1';
+      updateTabsUI();
+      renderFilters();
+      goBackToFeed();
+    });
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
       searchQuery = e.target.value;
