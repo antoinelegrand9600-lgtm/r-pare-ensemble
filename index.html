@@ -248,20 +248,20 @@
   </main>
 
   <!-- MODALE : POSTER UNE PANNE -->
-  <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-slate-100 animate-fade-in">
-      <div class="sticky top-0 bg-white/95 backdrop-blur px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+  <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[88dvh] flex flex-col overflow-hidden border border-slate-100 animate-fade-in my-auto">
+      <div class="shrink-0 bg-white px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Poster une panne</h2>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Poster une panne</h2>
           <p class="text-xs text-slate-500">Décris ton appareil et cadre bien la photo</p>
         </div>
-        <button id="closeNewPostModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">✕</button>
+        <button id="closeNewPostModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
       </div>
 
-      <form id="newPostForm" class="p-6 space-y-4">
+      <form id="newPostForm" class="overflow-y-auto flex-1 overscroll-contain p-5 sm:p-6 space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Titre de la panne *</label>
-          <input id="postTitle" type="text" required placeholder="Ex: Machine à café De'Longhi ne chauffe plus" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          <input id="postTitle" type="text" required placeholder="Ex: Machine à café De'Longhi ne chauffe plus" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -308,20 +308,20 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Marque / Modèle</label>
-            <input id="postBrand" type="text" placeholder="Ex: Bosch Serie 4" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input id="postBrand" type="text" placeholder="Ex: Bosch Serie 4" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
           </div>
         </div>
 
         <div>
           <label for="postDescription" class="block text-xs font-bold text-slate-700 mb-1.5">Description du problème *</label>
-          <textarea id="postDescription" rows="3" required placeholder="Explique ce qui se passe, les symptômes, ce que tu as déjà essayé..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"></textarea>
+          <textarea id="postDescription" rows="3" required placeholder="Explique ce qui se passe, les symptômes, ce que tu as déjà essayé..." class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"></textarea>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Photo de l'appareil (cadrage carré)</label>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-50 border border-slate-200 rounded-2xl p-3">
             <div class="sm:col-span-5">
-              <div class="aspect-square w-full max-w-[180px] mx-auto rounded-xl overflow-hidden bg-white border border-slate-200">
+              <div class="aspect-square w-full max-w-[160px] mx-auto rounded-xl overflow-hidden bg-white border border-slate-200">
                 <img id="postImagePreview" src="https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet" alt="Aperçu" class="w-full h-full object-cover" style="object-position: 50% 50%;" />
               </div>
             </div>
@@ -354,7 +354,7 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-end gap-2.5 pt-3 pb-1 border-t border-slate-100">
           <button type="button" id="cancelNewPostBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
             Annuler
           </button>
@@ -367,14 +367,14 @@
   </div>
 
   <!-- MODALE : INSCRIPTION / CONNEXION -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[88dvh] flex flex-col border border-slate-100 overflow-hidden animate-fade-in my-auto">
+      <div class="shrink-0 px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
         <h2 id="authModalTitle" class="text-lg font-extrabold text-slate-900">Créer un compte</h2>
-        <button id="closeAuthModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">✕</button>
+        <button id="closeAuthModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
       </div>
 
-      <div class="p-6 space-y-4">
+      <div class="overflow-y-auto flex-1 overscroll-contain p-5 sm:p-6 space-y-4">
         <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 gap-1">
           <button type="button" id="authTabRegister" class="py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer">Inscription</button>
           <button type="button" id="authTabLogin" class="py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">Connexion</button>
@@ -385,15 +385,15 @@
         <form id="authForm" class="space-y-3.5">
           <div id="authNameWrap">
             <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo</label>
-            <input id="authName" type="text" placeholder="Ex: Camille R." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input id="authName" type="text" placeholder="Ex: Camille R." class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
           </div>
           <div>
             <label for="authEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Adresse e-mail</label>
-            <input id="authEmail" type="email" required placeholder="toi@exemple.fr" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input id="authEmail" type="email" required placeholder="toi@exemple.fr" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
           </div>
           <div>
             <label for="authPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Mot de passe</label>
-            <input id="authPassword" type="password" required minlength="6" placeholder="6 caractères minimum" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input id="authPassword" type="password" required minlength="6" placeholder="6 caractères minimum" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
           </div>
           <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
             Créer mon compte
@@ -404,8 +404,8 @@
   </div>
 
   <!-- MODALE : CONFIRMATION DE SUPPRESSION -->
-  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-100 space-y-4 animate-fade-in">
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-100 space-y-4 animate-fade-in my-auto">
       <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -423,31 +423,31 @@
   </div>
 
   <!-- MODALE : PROFIL UTILISATEUR -->
-  <div id="profileModal" class="hidden fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+  <div id="profileModal" class="hidden fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[88dvh] flex flex-col border border-slate-100 overflow-hidden animate-fade-in my-auto">
+      <div class="shrink-0 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h2 class="text-lg font-extrabold text-slate-900">Mon profil</h2>
-        <button id="closeProfileModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">✕</button>
+        <button id="closeProfileModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
       </div>
-      <div id="profileModalBody" class="p-6 space-y-4"></div>
+      <div id="profileModalBody" class="overflow-y-auto flex-1 p-6 space-y-4"></div>
     </div>
   </div>
 
   <!-- MODALE : INFOS, SÉCURITÉ & PRÉVENTIONS -->
-  <div id="infoModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-slate-100 animate-fade-in">
-      <div class="sticky top-0 bg-white/95 backdrop-blur px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+  <div id="infoModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden border border-slate-100 animate-fade-in my-auto">
+      <div class="shrink-0 bg-white px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-extrabold">i</div>
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-extrabold shrink-0">i</div>
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Préventions &amp; Règles d'entraide</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Préventions &amp; Règles d'entraide</h2>
             <p class="text-xs text-slate-500">À lire avant de réparer ou de conseiller</p>
           </div>
         </div>
-        <button id="closeInfoModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">✕</button>
+        <button id="closeInfoModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
       </div>
 
-      <div class="p-6 space-y-3.5 text-sm text-slate-700">
+      <div class="overflow-y-auto flex-1 overscroll-contain p-5 sm:p-6 space-y-3.5 text-sm text-slate-700">
         <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/70 space-y-1">
           <div class="font-extrabold text-blue-900">1. Respect &amp; bienveillance</div>
           <p class="text-xs text-blue-800 leading-relaxed">
@@ -673,6 +673,15 @@
     let newPostImageData = 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
     let newPostImageFit = 'cover';
     let newPostImagePosY = 50;
+
+    // Gestion propre du scroll arrière-plan quand une modale est ouverte
+    function syncBodyScrollLock() {
+      const anyOpen = ['newPostModal', 'authModal', 'deleteConfirmModal', 'profileModal', 'infoModal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      document.body.classList.toggle('overflow-hidden', anyOpen);
+    }
 
     // Notifications toast
     let toastTimer = null;
@@ -1006,7 +1015,7 @@
                         rows="2"
                         required
                         placeholder="Répondre à ${escapeHtml(reply.author)}..."
-                        class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"
+                        class="w-full px-3 py-2 text-[16px] sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"
                       ></textarea>
                       <div class="flex items-center justify-end gap-2">
                         <button type="button" data-cancel-child="${escapeHtml(reply.id)}" class="cancel-child-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">
@@ -1030,7 +1039,7 @@
               rows="3"
               required
               placeholder="Partage un diagnostic, une vérification simple ou une pièce à tester..."
-              class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"
+              class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"
             ></textarea>
             <div class="flex justify-end">
               <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
@@ -1194,6 +1203,7 @@
           if (!isAuthor) return;
           pendingDeletePostId = post.id;
           document.getElementById('deleteConfirmModal').classList.remove('hidden');
+          syncBodyScrollLock();
         });
       }
 
@@ -1232,9 +1242,10 @@
     // =========================================================================
     // MODALE AUTHENTIFICATION
     // =========================================================================
+    const authModalEl = document.getElementById('authModal');
+
     function openAuthModal(mode = 'register') {
       authMode = mode;
-      const modal = document.getElementById('authModal');
       const isReg = mode === 'register';
       document.getElementById('authModalTitle').textContent = isReg ? 'Créer un compte' : 'Connexion';
       document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
@@ -1247,7 +1258,13 @@
         ? 'py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer'
         : 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
       document.getElementById('authError').classList.add('hidden');
-      modal.classList.remove('hidden');
+      authModalEl.classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeAuthModal() {
+      authModalEl.classList.add('hidden');
+      syncBodyScrollLock();
     }
 
     function showAuthError(msg) {
@@ -1258,7 +1275,10 @@
 
     document.getElementById('authTabRegister').addEventListener('click', () => openAuthModal('register'));
     document.getElementById('authTabLogin').addEventListener('click', () => openAuthModal('login'));
-    document.getElementById('closeAuthModal').addEventListener('click', () => document.getElementById('authModal').classList.add('hidden'));
+    document.getElementById('closeAuthModal').addEventListener('click', closeAuthModal);
+    authModalEl.addEventListener('click', (e) => {
+      if (e.target === authModalEl) closeAuthModal();
+    });
 
     document.getElementById('authForm').addEventListener('submit', e => {
       e.preventDefault();
@@ -1276,7 +1296,7 @@
         currentUser = { name, email, createdAt };
         saveCurrentUser();
         updateAuthUI();
-        document.getElementById('authModal').classList.add('hidden');
+        closeAuthModal();
         showToast(`Bienvenue ${name} !`, 'success');
       } else {
         const found = users.find(u => u.email === email && u.password === password);
@@ -1285,7 +1305,7 @@
         currentUser = { name: found.name, email: found.email, createdAt };
         saveCurrentUser();
         updateAuthUI();
-        document.getElementById('authModal').classList.add('hidden');
+        closeAuthModal();
         showToast(`Bon retour ${found.name} !`, 'success');
       }
       if (selectedPostId) renderDetail(selectedPostId);
@@ -1328,11 +1348,17 @@
         </div>
       `;
       profileModal.classList.remove('hidden');
+      syncBodyScrollLock();
     }
 
-    document.getElementById('closeProfileModal').addEventListener('click', () => profileModal.classList.add('hidden'));
+    function closeProfileModal() {
+      profileModal.classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    document.getElementById('closeProfileModal').addEventListener('click', closeProfileModal);
     profileModal.addEventListener('click', (e) => {
-      if (e.target === profileModal) profileModal.classList.add('hidden');
+      if (e.target === profileModal) closeProfileModal();
     });
 
     // =========================================================================
@@ -1347,6 +1373,12 @@
     const cropYSlider = document.getElementById('cropYSlider');
     const cropYValue = document.getElementById('cropYValue');
     const cropYControl = document.getElementById('cropYControl');
+
+    function closeNewPostModal() {
+      editingPostId = null;
+      newPostModal.classList.add('hidden');
+      syncBodyScrollLock();
+    }
 
     // Menu déroulant personnalisé Catégorie
     const categorySelectInput = document.getElementById('postCategory');
@@ -1444,6 +1476,8 @@
       cropYValue.textContent = '50%';
       updatePreviewFraming();
       newPostModal.classList.remove('hidden');
+      document.getElementById('newPostForm').scrollTop = 0;
+      syncBodyScrollLock();
     });
 
     function openEditPostModal(post) {
@@ -1463,14 +1497,20 @@
       cropYValue.textContent = `${newPostImagePosY}%`;
       updatePreviewFraming();
       newPostModal.classList.remove('hidden');
+      document.getElementById('newPostForm').scrollTop = 0;
+      syncBodyScrollLock();
     }
 
-    document.getElementById('closeNewPostModal').addEventListener('click', () => { editingPostId = null; newPostModal.classList.add('hidden'); });
-    document.getElementById('cancelNewPostBtn').addEventListener('click', () => { editingPostId = null; newPostModal.classList.add('hidden'); });
+    document.getElementById('closeNewPostModal').addEventListener('click', closeNewPostModal);
+    document.getElementById('cancelNewPostBtn').addEventListener('click', closeNewPostModal);
+    newPostModal.addEventListener('click', (e) => {
+      if (e.target === newPostModal) closeNewPostModal();
+    });
 
     document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
       pendingDeletePostId = null;
       document.getElementById('deleteConfirmModal').classList.add('hidden');
+      syncBodyScrollLock();
     });
 
     document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
@@ -1480,6 +1520,7 @@
       pendingDeletePostId = null;
       selectedPostId = null;
       document.getElementById('deleteConfirmModal').classList.add('hidden');
+      syncBodyScrollLock();
       document.getElementById('detailView').classList.add('hidden');
       document.getElementById('feedView').classList.remove('hidden');
       updateStats();
@@ -1512,8 +1553,7 @@
           renderPosts();
           showToast('Annonce mise à jour !', 'success');
         }
-        editingPostId = null;
-        newPostModal.classList.add('hidden');
+        closeNewPostModal();
         return;
       }
       const newPost = {
@@ -1533,7 +1573,7 @@
       };
       posts.unshift(newPost);
       savePosts();
-      newPostModal.classList.add('hidden');
+      closeNewPostModal();
       activeTab = 'help';
       activeStatus = 'Tous';
       updateTabsUI();
@@ -1584,6 +1624,7 @@
       }
 
       infoModal.classList.remove('hidden');
+      syncBodyScrollLock();
     }
 
     function closeInfoModal() {
@@ -1591,6 +1632,7 @@
       infoRequiresAck = false;
       try { localStorage.setItem(STORAGE_INFO_SEEN, '1'); } catch {}
       infoModal.classList.add('hidden');
+      syncBodyScrollLock();
     }
 
     document.getElementById('openInfoBtn').addEventListener('click', () => openInfoModal({ requireCountdown: false }));
