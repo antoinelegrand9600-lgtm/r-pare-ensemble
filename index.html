@@ -12,6 +12,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Répar'Ensemble" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Google Sign-In (Connexion avec Gmail) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Cloudflare Turnstile (Captcha anti-bot) -->
@@ -583,6 +585,131 @@
     const STORAGE_VOTES = 'repar_ensemble_votes_v1';
     const STORAGE_INFO_SEEN = 'repar_ensemble_info_seen_v1';
 
+    const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_s85ra5I4QYfOBAdYr7EmDA_4u3OXidO';
+    let supabaseClient = null;
+    try {
+      if (window.supabase && window.supabase.createClient && SUPABASE_URL && SUPABASE_KEY) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.warn('Supabase init error:', e);
+    }
+
+    function mapRowToPost(row, repliesRows) {
+      const postReplies = repliesRows.filter(r => r.post_id === row.id);
+      const topLevel = postReplies.filter(r => !r.parent_id).map(r => ({
+        id: r.id,
+        author: r.author,
+        authorEmail: r.author_email,
+        text: r.text,
+        createdAt: r.created_at,
+        votes: r.votes || 0,
+        isSolution: !!r.is_solution,
+        children: postReplies
+          .filter(c => c.parent_id === r.id)
+          .map(c => ({
+            id: c.id,
+            author: c.author,
+            authorEmail: c.author_email,
+            text: c.text,
+            createdAt: c.created_at
+          }))
+      }));
+      return {
+        id: row.id,
+        title: row.title,
+        category: row.category,
+        brand: row.brand || '',
+        description: row.description,
+        author: row.author,
+        authorEmail: row.author_email,
+        createdAt: row.created_at,
+        status: row.status || 'Ouvert',
+        image: row.image || 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet',
+        imageFit: row.image_fit || 'cover',
+        imagePosY: typeof row.image_pos_y === 'number' ? row.image_pos_y : 50,
+        replies: topLevel
+      };
+    }
+
+    async function loadPostsFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const [postsRes, repliesRes] = await Promise.all([
+          supabaseClient.from('posts').select('*').order('created_ts', { ascending: false }),
+          supabaseClient.from('replies').select('*').order('created_ts', { ascending: true })
+        ]);
+        if (postsRes.error || repliesRes.error) {
+          console.warn('Supabase fetch error:', postsRes.error || repliesRes.error);
+          return;
+        }
+        if (Array.isArray(postsRes.data) && postsRes.data.length > 0) {
+          posts = postsRes.data.map(row => mapRowToPost(row, repliesRes.data || []));
+          savePosts();
+          updateStats();
+          renderPosts();
+          if (selectedPostId) renderDetail(selectedPostId);
+        }
+      } catch (err) {
+        console.warn('Supabase load failed:', err);
+      }
+    }
+
+    async function sbUpsertPost(post) {
+      if (!supabaseClient) return;
+      try {
+        const { error } = await supabaseClient.from('posts').upsert({
+          id: post.id,
+          title: post.title,
+          category: post.category,
+          brand: post.brand || '',
+          description: post.description,
+          author: post.author,
+          author_email: post.authorEmail,
+          created_at: post.createdAt,
+          status: post.status,
+          image: post.image,
+          image_fit: post.imageFit || 'cover',
+          image_pos_y: typeof post.imagePosY === 'number' ? post.imagePosY : 50
+        });
+        if (error) console.warn('Supabase upsert post error:', error);
+      } catch (e) {}
+    }
+
+    async function sbDeletePost(postId) {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('posts').delete().eq('id', postId);
+      } catch (e) {}
+    }
+
+    async function sbUpsertReply(postId, reply, parentId = null) {
+      if (!supabaseClient) return;
+      try {
+        const { error } = await supabaseClient.from('replies').upsert({
+          id: reply.id,
+          post_id: postId,
+          parent_id: parentId,
+          author: reply.author,
+          author_email: reply.authorEmail,
+          text: reply.text,
+          created_at: reply.createdAt,
+          votes: typeof reply.votes === 'number' ? reply.votes : 0,
+          is_solution: !!reply.isSolution
+        });
+        if (error) console.warn('Supabase upsert reply error:', error);
+      } catch (e) {}
+    }
+
+    async function sbDeleteReply(replyId) {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('replies').delete().eq('id', replyId);
+      } catch (e) {}
+    }
+
+
     const CATEGORIES = ['Toutes', 'Électroménager', 'Téléphone / PC', 'Auto / Vélo', 'Bricolage', 'Autre'];
 
     const DEFAULT_POSTS = [
@@ -1148,6 +1275,7 @@
           }
           saveUserVotes();
           savePosts();
+          sbUpsertReply(post.id, reply, null);
           renderDetail(post.id);
         });
       });
@@ -1156,9 +1284,13 @@
         btn.addEventListener('click', () => {
           if (!isAuthor) return;
           const replyId = btn.dataset.sol;
-          post.replies.forEach(x => { x.isSolution = x.id === replyId; });
+          post.replies.forEach(x => {
+            x.isSolution = x.id === replyId;
+            sbUpsertReply(post.id, x, null);
+          });
           post.status = 'Résolu';
           savePosts();
+          sbUpsertPost(post);
           updateStats();
           renderDetail(post.id);
           renderPosts();
@@ -1218,15 +1350,18 @@
             return;
           }
           if (!Array.isArray(parentReply.children)) parentReply.children = [];
-          parentReply.children.push({
+          const newChild = {
             id: 'c' + Date.now(),
             author: currentUser.name,
             authorEmail: currentUser.email,
             text,
             createdAt: formatDateTime()
-          });
+          };
+          parentReply.children.push(newChild);
           if (post.status === 'Ouvert') post.status = 'En cours';
           savePosts();
+          sbUpsertReply(post.id, newChild, parentReply.id);
+          sbUpsertPost(post);
           updateStats();
           renderDetail(post.id);
           renderPosts();
@@ -1241,6 +1376,7 @@
           if (!parentReply || !Array.isArray(parentReply.children)) return;
           parentReply.children = parentReply.children.filter(c => c.id !== btn.dataset.delChildId);
           savePosts();
+          sbDeleteReply(btn.dataset.delChildId);
           updateStats();
           renderDetail(post.id);
           renderPosts();
@@ -1266,6 +1402,8 @@
           }
 
           savePosts();
+          sbDeleteReply(replyId);
+          sbUpsertPost(post);
           updateStats();
           renderDetail(post.id);
           renderPosts();
@@ -1304,7 +1442,7 @@
           showToast('Message bloqué : merci de rester respectueux et d’éviter les insultes.', 'error');
           return;
         }
-        post.replies.push({
+        const newReply = {
           id: 'r' + Date.now(),
           author: currentUser.name,
           authorEmail: currentUser.email,
@@ -1313,9 +1451,12 @@
           votes: 0,
           isSolution: false,
           children: []
-        });
+        };
+        post.replies.push(newReply);
         if (post.status === 'Ouvert') post.status = 'En cours';
         savePosts();
+        sbUpsertReply(post.id, newReply, null);
+        sbUpsertPost(post);
         updateStats();
         renderDetail(post.id);
         renderPosts();
@@ -1870,6 +2011,7 @@
 
     document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
       if (!pendingDeletePostId) return;
+      sbDeletePost(pendingDeletePostId);
       posts = posts.filter(p => p.id !== pendingDeletePostId);
       savePosts();
       pendingDeletePostId = null;
@@ -1904,6 +2046,7 @@
           post.imageFit = newPostImageFit;
           post.imagePosY = newPostImagePosY;
           savePosts();
+          sbUpsertPost(post);
           renderDetail(post.id);
           renderPosts();
           showToast('Annonce mise à jour !', 'success');
@@ -1928,6 +2071,7 @@
       };
       posts.unshift(newPost);
       savePosts();
+      sbUpsertPost(newPost);
       closeNewPostModal();
       activeTab = 'help';
       activeStatus = 'Tous';
@@ -2171,6 +2315,7 @@
     updateTabsUI();
     renderFilters();
     renderPosts();
+    loadPostsFromSupabase();
     const hasSeenInfo = (() => {
       try { return localStorage.getItem(STORAGE_INFO_SEEN) === '1'; } catch { return false; }
     })();
