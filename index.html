@@ -149,16 +149,12 @@
               Postez une photo bien cadrée de votre panne et recevez l'aide de la communauté étape par étape.
             </p>
           </div>
-          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-            <div class="bg-white/15 border border-white/20 rounded-2xl px-3.5 py-3 text-center backdrop-blur-sm">
+          <div class="grid grid-cols-2 gap-2.5 sm:gap-3 shrink-0">
+            <div class="bg-white/15 border border-white/20 rounded-2xl px-4 py-3 text-center backdrop-blur-sm">
               <div id="statTotalPosts" class="text-xl sm:text-2xl font-extrabold">0</div>
               <div class="text-[11px] text-blue-100 font-medium">Annonces</div>
             </div>
-            <div class="bg-white/15 border border-white/20 rounded-2xl px-3.5 py-3 text-center backdrop-blur-sm">
-              <div id="statTotalReplies" class="text-xl sm:text-2xl font-extrabold">0</div>
-              <div class="text-[11px] text-blue-100 font-medium">Réponses</div>
-            </div>
-            <div class="bg-emerald-400/25 border border-emerald-200/30 rounded-2xl px-3.5 py-3 text-center backdrop-blur-sm">
+            <div class="bg-emerald-400/25 border border-emerald-200/30 rounded-2xl px-4 py-3 text-center backdrop-blur-sm">
               <div id="resolvedCountMobile" class="text-xl sm:text-2xl font-extrabold">0</div>
               <div class="text-[11px] text-emerald-50 font-medium">Résolues</div>
             </div>
@@ -735,14 +731,9 @@
     function updateStats() {
       const resolvedCount = posts.filter(p => p.status === 'Résolu').length;
       const helpCount = posts.length - resolvedCount;
-      const totalReplies = posts.reduce((acc, p) => {
-        const subCount = p.replies.reduce((s, r) => s + ((r.children && r.children.length) || 0), 0);
-        return acc + p.replies.length + subCount;
-      }, 0);
       document.getElementById('resolvedCountDesktop').textContent = resolvedCount;
       document.getElementById('resolvedCountMobile').textContent = resolvedCount;
       document.getElementById('statTotalPosts').textContent = posts.length;
-      document.getElementById('statTotalReplies').textContent = totalReplies;
       document.getElementById('tabHelpCount').textContent = helpCount;
       document.getElementById('tabResolvedCount').textContent = resolvedCount;
     }
