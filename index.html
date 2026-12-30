@@ -2556,7 +2556,15 @@
       installGuideModal.classList.add('hidden');
       syncBodyScrollLock();
     }
+    const openInstallBtn = document.getElementById('openInstallBtn');
 
+if (openInstallBtn) {
+  if (isStandaloneApp()) {
+    openInstallBtn.classList.add('hidden');
+  } else {
+    openInstallBtn.addEventListener('click', openInstallGuideModal);
+  }
+}
     triggerInstallBtn.addEventListener('click', async () => {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
