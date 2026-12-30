@@ -648,7 +648,7 @@
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
         const subJson = sub.toJSON();
-        await supabaseClient.from('push_subscriptions').upsert({ user_email: targetUser.email.toLowerCase(), endpoint: subJson.endpoint, p256dh: subJson.keys.p256dh, auth: subJson.keys.auth }, { onConflict: 'endpoint' });
+        const { error } = await supabaseClient.from('push_subscriptions').upsert({ user_email: targetUser.email.toLowerCase(), endpoint: subJson.endpoint, p256dh: subJson.keys.p256dh, auth: subJson.keys.auth }, { onConflict: 'endpoint' }); if (error) console.warn('Push upsert:', error.message);
       } catch {}
     }
     function sendLocalNotification(title, body, postId = null) {
