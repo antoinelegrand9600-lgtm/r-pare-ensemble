@@ -194,25 +194,6 @@
     </section>
   </main>
 
-  <!-- MODALE : CHOIX DU PSEUDO UNIQUE -->
-  <div id="usernameModal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm border border-slate-100 overflow-hidden animate-fade-in">
-      <div class="px-6 py-4 border-b border-slate-100">
-        <h2 class="text-lg font-extrabold text-slate-900">Choisis ton pseudo</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Il doit être unique sur Répar'Ensemble.</p>
-      </div>
-      <form id="usernameForm" class="p-6 space-y-4">
-        <div>
-          <label for="usernameInput" class="block text-xs font-bold text-slate-700 mb-1.5">Ton pseudo *</label>
-          <input id="usernameInput" type="text" required minlength="3" maxlength="20" placeholder="Ex: Bricolo_34" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
-          <p class="text-[11px] text-slate-400 mt-1">3 à 20 caractères (lettres, chiffres, _ - .).</p>
-        </div>
-        <div id="usernameError" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-        <button type="submit" id="saveUsernameBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">Valider mon pseudo</button>
-      </form>
-    </div>
-  </div>
-
   <!-- MODALE : BOÎTE DE NOTIFICATIONS -->
   <div id="notifInboxModal" class="hidden fixed inset-0 z-[72] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[85dvh] flex flex-col border border-slate-100 overflow-hidden animate-fade-in my-auto">
@@ -260,27 +241,34 @@
   <div id="installGuideModal" class="hidden fixed inset-0 z-[75] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in my-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Installer Répar'Ensemble</h2>
-          <p class="text-xs text-slate-500">Indispensable pour recevoir les notifications push</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200/80 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Installer Répar'Ensemble</h2>
+            <p class="text-xs text-slate-500">Accès rapide + notifications push</p>
+          </div>
         </div>
         <button id="closeInstallGuideModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0">✕</button>
       </div>
-      <div class="p-5 space-y-4 text-sm text-slate-700">
-        <div id="iosGuideBlock" class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/70 space-y-1.5">
-          <div class="font-extrabold text-blue-900">Sur iPhone / iPad (Safari)</div>
-          <ol class="list-decimal list-inside text-xs text-blue-800 space-y-1 leading-relaxed">
-            <li>Appuie sur <strong>Partager</strong> puis <strong>Sur l'écran d'accueil</strong>.</li>
-            <li>Confirme avec <strong>Ajouter</strong>.</li>
-            <li>Ouvre l'icône puis active la cloche.</li>
+      <div class="p-5 space-y-3.5 text-sm text-slate-700">
+        <div id="iosGuideBlock" class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/70 space-y-2">
+          <div class="font-extrabold text-blue-900 flex items-center gap-2"><span>iPhone / iPad (Safari)</span></div>
+          <ol class="list-decimal list-inside text-xs text-blue-800 space-y-1.5 leading-relaxed">
+            <li>Appuie sur <strong>Partager</strong> en bas de l'écran.</li>
+            <li>Sélectionne <strong>Sur l'écran d'accueil</strong> puis <strong>Ajouter</strong>.</li>
+            <li>Ouvre l'icône puis active la cloche de notifications.</li>
           </ol>
         </div>
         <div id="androidGuideBlock" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-          <div class="font-extrabold text-slate-900">Sur Android / Ordinateur</div>
-          <p class="text-xs text-slate-600 leading-relaxed">Installe l'app via le bouton ci-dessous ou le menu du navigateur.</p>
+          <div class="font-extrabold text-slate-900">Android / Ordinateur</div>
+          <p class="text-xs text-slate-600 leading-relaxed">Installe l'application directement ou via le menu de ton navigateur.</p>
           <button id="triggerInstallBtn" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">Installer l'application maintenant</button>
         </div>
-        <div class="flex justify-end">
+        <div class="flex justify-end pt-1">
           <button id="ackInstallGuideBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Compris</button>
         </div>
       </div>
@@ -367,7 +355,7 @@
         <form id="authForm" class="space-y-3.5">
           <input id="authWebsite" type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" />
           <div id="authNameWrap">
-            <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo souhaité</label>
+            <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo</label>
             <input id="authName" type="text" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
           </div>
           <div>
@@ -409,15 +397,29 @@
     </div>
   </div>
 
-  <!-- MODALE : INFO -->
-  <div id="infoModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg border border-slate-100 overflow-hidden">
+  <!-- MODALE : INFO & SÉCURITÉ -->
+  <div id="infoModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg border border-slate-100 overflow-hidden my-auto">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Préventions &amp; Règles d'entraide</h2>
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Préventions &amp; Règles d'entraide</h2>
+          <p class="text-xs text-slate-500">À lire avant de démonter un appareil</p>
+        </div>
         <button id="closeInfoModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer">✕</button>
       </div>
       <div class="p-6 space-y-3 text-xs text-slate-700">
-        <p>Débranche toujours l'appareil avant ouverture, évite la haute tension et les batteries gonflées, et reste courtois.</p>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 space-y-1">
+          <div class="font-extrabold text-amber-900">1. Sécurité électrique</div>
+          <p class="text-amber-800 leading-relaxed">Débranche toujours l'appareil du secteur avant ouverture. Attention aux condensateurs (micro-ondes, alimentations) qui gardent une charge.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 space-y-1">
+          <div class="font-extrabold text-rose-900">2. Batteries &amp; pièces sensibles</div>
+          <p class="text-rose-800 leading-relaxed">Ne perce jamais une batterie lithium gonflée. Utilise des outils isolés et porte des lunettes de protection.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200/80 space-y-1">
+          <div class="font-extrabold text-blue-900">3. Entraide &amp; respect</div>
+          <p class="text-blue-800 leading-relaxed">Sois précis sur le modèle, partage des conseils clairs et marque l'annonce en <strong>Résolu</strong> une fois réparée.</p>
+        </div>
         <div class="pt-2 flex items-center justify-between">
           <span id="infoCountdownText" class="font-semibold text-slate-400">Lecture : 3s</span>
           <button type="button" id="ackInfoBtn" disabled class="px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-sm font-bold cursor-not-allowed">Compris (3s)</button>
@@ -429,14 +431,12 @@
   <script>
     const VAPID_PUBLIC_KEY = 'BPUsMdmT50-8YSPB7jGmA_haKIAILGx0diu_t6Vw6sIlpjJAwk5UWxVsimQbBJM_BINi_3cj8BwUmjhKQTBSoo8';
     const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
-    // Mets ici la clé "anon" (eyJ...) si elle est active dans Legacy API keys ; sinon laisse vide pour éviter les 401 console
-    const SUPABASE_KEY = '';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1eWFmZWdzb2RsdGxoc2xwdGR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NzY0ODQsImV4cCI6MjExNDE1MjQ4NH0.ys7_YcC6aQ3soMFWIdp2Aakl4bl6U-6j-xKOUZbzUbg';
     const GOOGLE_CLIENT_ID = '731806392243-kmklpfn7vtsa5iarh199tgvpl6hr8vh3.apps.googleusercontent.com';
 
     const STORAGE_POSTS = 'repar_ensemble_posts_v2';
     const STORAGE_USERS = 'repar_ensemble_users_v1';
     const STORAGE_CURRENT_USER = 'repar_ensemble_current_user_v1';
-    const STORAGE_PROFILES = 'repar_ensemble_profiles_v1';
     const STORAGE_INFO_SEEN = 'repar_ensemble_info_seen_v1';
     const STORAGE_NOTIF_INBOX = 'repar_ensemble_notif_inbox_v1';
     const STORAGE_INTERESTS = 'repar_ensemble_interests_v1';
@@ -483,26 +483,20 @@
       const rawData = atob(base64);
       return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
     }
-
     function isIosDevice() {
       const ua = navigator.userAgent || '';
       return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     }
-
     function isStandaloneApp() {
       const modes = ['(display-mode: standalone)', '(display-mode: window-controls-overlay)', '(display-mode: minimal-ui)', '(display-mode: fullscreen)'];
-      const matchesDisplayMode = modes.some(q => { try { return window.matchMedia(q).matches; } catch { return false; } });
-      return matchesDisplayMode || window.navigator.standalone === true;
+      return modes.some(q => { try { return window.matchMedia(q).matches; } catch { return false; } }) || window.navigator.standalone === true;
     }
-
     function safeLoadJSON(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
     }
-
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-
     function formatDateTime(date = new Date()) {
       const d = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
       const t = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -512,7 +506,6 @@
     let posts = safeLoadJSON(STORAGE_POSTS, DEFAULT_POSTS);
     let users = safeLoadJSON(STORAGE_USERS, []);
     let currentUser = safeLoadJSON(STORAGE_CURRENT_USER, null);
-    let localProfilesMap = safeLoadJSON(STORAGE_PROFILES, {});
     let notifInbox = safeLoadJSON(STORAGE_NOTIF_INBOX, []);
     let userInterestsMap = safeLoadJSON(STORAGE_INTERESTS, {});
 
@@ -535,18 +528,36 @@
 
     function savePosts() { try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts)); } catch {} }
     function saveUsers() { try { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); } catch {} }
-    function saveLocalProfilesMap() { try { localStorage.setItem(STORAGE_PROFILES, JSON.stringify(localProfilesMap)); } catch {} }
     function saveCurrentUser() {
-      try {
-        if (currentUser) localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser));
-        else localStorage.removeItem(STORAGE_CURRENT_USER);
-      } catch {}
+      try { currentUser ? localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser)) : localStorage.removeItem(STORAGE_CURRENT_USER); } catch {}
     }
     function saveNotifInbox() { try { localStorage.setItem(STORAGE_NOTIF_INBOX, JSON.stringify(notifInbox.slice(0, 50))); } catch {} }
     function saveUserInterestsMap() { try { localStorage.setItem(STORAGE_INTERESTS, JSON.stringify(userInterestsMap)); } catch {} }
 
+    async function syncPostsFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.from('posts').select('*').limit(100);
+        if (error || !Array.isArray(data) || !data.length) return;
+        const byId = new Map(posts.map(p => [p.id, p]));
+        data.forEach(row => {
+          const prev = byId.get(row.id) || {};
+          byId.set(row.id, { ...prev, ...row, replies: row.replies || prev.replies || [] });
+        });
+        posts = Array.from(byId.values());
+        savePosts();
+        updateStats();
+        renderPosts();
+      } catch {}
+    }
+
+    async function upsertPostToSupabase(post) {
+      if (!supabaseClient) return;
+      try { await supabaseClient.from('posts').upsert(post, { onConflict: 'id' }); } catch {}
+    }
+
     function syncBodyScrollLock() {
-      const anyOpen = ['newPostModal', 'authModal', 'deleteConfirmModal', 'profileModal', 'infoModal', 'installGuideModal', 'notifInboxModal', 'interestsModal', 'usernameModal']
+      const anyOpen = ['newPostModal', 'authModal', 'deleteConfirmModal', 'profileModal', 'infoModal', 'installGuideModal', 'notifInboxModal', 'interestsModal']
         .some(id => !document.getElementById(id)?.classList.contains('hidden'));
       document.body.classList.toggle('overflow-hidden', anyOpen);
     }
@@ -562,10 +573,10 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    // PWA Install
     const openInstallBtn = document.getElementById('openInstallBtn');
     const installGuideModal = document.getElementById('installGuideModal');
     const triggerInstallBtn = document.getElementById('triggerInstallBtn');
-
     function syncInstallButtonVisibility() { if (openInstallBtn) openInstallBtn.classList.toggle('hidden', isStandaloneApp()); }
     function openInstallGuideModal() {
       document.getElementById('iosGuideBlock').classList.toggle('opacity-60', !isIosDevice());
@@ -574,7 +585,6 @@
       syncBodyScrollLock();
     }
     function closeInstallGuideModal() { installGuideModal.classList.add('hidden'); syncBodyScrollLock(); }
-
     if (openInstallBtn) { openInstallBtn.addEventListener('click', openInstallGuideModal); syncInstallButtonVisibility(); }
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; triggerInstallBtn.classList.remove('hidden'); });
     window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; triggerInstallBtn.classList.add('hidden'); syncInstallButtonVisibility(); });
@@ -590,6 +600,7 @@
     document.getElementById('ackInstallGuideBtn').addEventListener('click', closeInstallGuideModal);
     installGuideModal.addEventListener('click', e => { if (e.target === installGuideModal) closeInstallGuideModal(); });
 
+    // Notifications
     const notifInboxModal = document.getElementById('notifInboxModal');
     const notifInboxBadge = document.getElementById('notifInboxBadge');
     const notifInboxList = document.getElementById('notifInboxList');
@@ -622,15 +633,13 @@
           <p class="text-xs text-slate-600">${escapeHtml(item.body)}</p>
         </div>
       `).join('');
-      notifInboxList.querySelectorAll('.notif-item').forEach(el => {
-        el.addEventListener('click', () => {
-          const pId = el.dataset.postId;
-          if (pId && posts.some(p => p.id === pId)) {
-            notifInboxModal.classList.add('hidden'); syncBodyScrollLock(); selectedPostId = pId;
-            document.getElementById('feedView').classList.add('hidden'); document.getElementById('detailView').classList.remove('hidden'); renderDetail(pId);
-          }
-        });
-      });
+      notifInboxList.querySelectorAll('.notif-item').forEach(el => el.addEventListener('click', () => {
+        const pId = el.dataset.postId;
+        if (pId && posts.some(p => p.id === pId)) {
+          notifInboxModal.classList.add('hidden'); syncBodyScrollLock(); selectedPostId = pId;
+          document.getElementById('feedView').classList.add('hidden'); document.getElementById('detailView').classList.remove('hidden'); renderDetail(pId);
+        }
+      }));
     }
     async function subscribeToPush(authUser = null) {
       const targetUser = authUser || currentUser;
@@ -679,6 +688,7 @@
     document.getElementById('closeNotifInboxModal').addEventListener('click', () => { notifInboxModal.classList.add('hidden'); syncBodyScrollLock(); });
     document.getElementById('clearNotifInboxBtn').addEventListener('click', () => { notifInbox = []; saveNotifInbox(); updateNotifInboxBadge(); renderNotifInbox(); });
 
+    // Centres d'intérêt
     const interestsModal = document.getElementById('interestsModal');
     function refreshInterestChipsUI() {
       document.querySelectorAll('.interest-chip').forEach(btn => {
@@ -702,81 +712,22 @@
     });
     function handlePostLoginFlow() { if (currentUser?.email && !Array.isArray(userInterestsMap[currentUser.email])) openInterestsModal(); else maybePromptNotificationsAfterLogin(); }
 
-    const usernameModal = document.getElementById('usernameModal');
-    const usernameForm = document.getElementById('usernameForm');
-    const usernameInput = document.getElementById('usernameInput');
-    const usernameError = document.getElementById('usernameError');
-    const saveUsernameBtn = document.getElementById('saveUsernameBtn');
-
-    function isUsernameTakenLocally(username, email) {
-      const target = username.toLowerCase(), lowerEmail = (email || '').toLowerCase();
-      return users.some(u => (u.email || '').toLowerCase() !== lowerEmail && (u.name || '').toLowerCase() === target)
-        || Object.entries(localProfilesMap).some(([mail, uname]) => mail.toLowerCase() !== lowerEmail && String(uname || '').toLowerCase() === target);
-    }
-
-    async function checkAndApplyExistingUsername(email) {
-      if (!email) return false;
-      const lowerEmail = email.toLowerCase();
-      if (supabaseClient) {
-        try {
-          const { data, error } = await supabaseClient.from('profiles').select('username').eq('email', lowerEmail).limit(1);
-          if (!error && data?.[0]?.username) {
-            localProfilesMap[lowerEmail] = data[0].username; saveLocalProfilesMap();
-            currentUser.name = data[0].username; saveCurrentUser(); updateAuthUI(); return true;
-          }
-        } catch {}
-      }
-      if (localProfilesMap[lowerEmail]) { currentUser.name = localProfilesMap[lowerEmail]; saveCurrentUser(); updateAuthUI(); return true; }
-      return false;
-    }
-
-    function openUsernameModal(prefill = '') { usernameError.classList.add('hidden'); usernameInput.value = prefill; usernameModal.classList.remove('hidden'); syncBodyScrollLock(); setTimeout(() => usernameInput.focus(), 80); }
-    async function ensureUniqueUsernameAfterLogin(prefill = '') {
-      if (!currentUser?.email) { handlePostLoginFlow(); return; }
-      if (await checkAndApplyExistingUsername(currentUser.email)) handlePostLoginFlow(); else openUsernameModal(prefill);
-    }
-
-    usernameForm.addEventListener('submit', async e => {
-      e.preventDefault(); usernameError.classList.add('hidden');
-      const chosen = usernameInput.value.trim();
-      if (chosen.length < 3 || chosen.length > 20 || !/^[a-zA-Z0-9_.-]+$/.test(chosen)) {
-        usernameError.textContent = 'Utilise 3 à 20 caractères (lettres, chiffres, _ - .).'; usernameError.classList.remove('hidden'); return;
-      }
-      saveUsernameBtn.disabled = true; saveUsernameBtn.textContent = 'Vérification...';
-      try {
-        const lowerEmail = currentUser.email.toLowerCase();
-        if (isUsernameTakenLocally(chosen, lowerEmail)) { usernameError.textContent = 'Ce pseudo est déjà pris.'; usernameError.classList.remove('hidden'); return; }
-        if (supabaseClient) {
-          const { data: existing, error: checkError } = await supabaseClient.from('profiles').select('email, username').ilike('username', chosen).limit(1);
-          if (!checkError) {
-            if ((existing || []).some(row => (row.email || '').toLowerCase() !== lowerEmail)) { usernameError.textContent = 'Ce pseudo est déjà pris.'; usernameError.classList.remove('hidden'); return; }
-            await supabaseClient.from('profiles').upsert({ email: lowerEmail, username: chosen }, { onConflict: 'email' });
-          }
-        }
-        localProfilesMap[lowerEmail] = chosen; saveLocalProfilesMap();
-        const localIdx = users.findIndex(u => (u.email || '').toLowerCase() === lowerEmail);
-        if (localIdx !== -1) { users[localIdx].name = chosen; saveUsers(); }
-        currentUser.name = chosen; saveCurrentUser(); updateAuthUI();
-        usernameModal.classList.add('hidden'); syncBodyScrollLock(); showToast(`Pseudo validé : ${chosen} !`, 'success'); handlePostLoginFlow();
-      } finally { saveUsernameBtn.disabled = false; saveUsernameBtn.textContent = 'Valider mon pseudo'; }
-    });
-
+    // Auth & Profil
     const authModal = document.getElementById('authModal');
     function decodeJwtPayload(token) {
       const base64Url = token.split('.')[1];
       return JSON.parse(decodeURIComponent(atob(base64Url.replace(/-/g, '+').replace(/_/g, '/')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
     }
-    async function handleGoogleCredential(response) {
+    function handleGoogleCredential(response) {
       try {
         const payload = decodeJwtPayload(response.credential);
         const email = (payload.email || '').toLowerCase();
-        const fallbackName = (payload.name || email.split('@')[0] || '').replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 20);
+        const name = payload.name || email.split('@')[0] || 'Membre';
         const existing = users.find(u => (u.email || '').toLowerCase() === email);
         const createdAt = existing?.createdAt || formatDateTime();
-        if (!existing) { users.push({ name: fallbackName || 'Membre', email, password: '', provider: 'google', createdAt }); saveUsers(); }
-        currentUser = { name: localProfilesMap[email] || existing?.name || fallbackName || 'Membre', email, provider: 'google', createdAt };
-        saveCurrentUser(); updateAuthUI(); authModal.classList.add('hidden'); syncBodyScrollLock(); showToast('Connecté avec Google !', 'success');
-        await ensureUniqueUsernameAfterLogin(fallbackName);
+        if (!existing) { users.push({ name, email, password: '', provider: 'google', createdAt }); saveUsers(); }
+        currentUser = { name: existing?.name || name, email, provider: 'google', createdAt };
+        saveCurrentUser(); updateAuthUI(); authModal.classList.add('hidden'); syncBodyScrollLock(); showToast('Connecté avec Google !', 'success'); handlePostLoginFlow();
       } catch { const err = document.getElementById('authError'); err.textContent = 'Connexion Google impossible.'; err.classList.remove('hidden'); }
     }
     function initGoogleSignIn() {
@@ -786,7 +737,6 @@
       container.innerHTML = '';
       window.google.accounts.id.renderButton(container, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 300 });
     }
-
     function openProfileModal() {
       if (!currentUser) return;
       const myPostsCount = posts.filter(p => (p.authorEmail || '').toLowerCase() === currentUser.email.toLowerCase()).length;
@@ -805,14 +755,11 @@
             <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700">Centres d'intérêt</span><button type="button" id="editInterestsBtn" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">Modifier</button></div>
             <div class="flex flex-wrap gap-1.5">${myInterests.length ? myInterests.map(i => `<span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-bold">${escapeHtml(i)}</span>`).join('') : '<span class="text-xs text-slate-400">Aucun domaine sélectionné</span>'}</div>
           </div>
-          <div class="pt-3 border-t border-slate-100 flex justify-end"><button type="button" id="changeUsernameFromProfileBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Changer de pseudo</button></div>
         </div>
       `;
       document.getElementById('editInterestsBtn')?.addEventListener('click', () => { document.getElementById('profileModal').classList.add('hidden'); openInterestsModal(); });
-      document.getElementById('changeUsernameFromProfileBtn')?.addEventListener('click', () => { document.getElementById('profileModal').classList.add('hidden'); openUsernameModal(currentUser.name); });
       document.getElementById('profileModal').classList.remove('hidden'); syncBodyScrollLock();
     }
-
     function updateAuthUI() {
       const area = document.getElementById('authArea');
       if (currentUser) {
@@ -825,28 +772,26 @@
         document.getElementById('openAuthBtn').addEventListener('click', () => { authModal.classList.remove('hidden'); syncBodyScrollLock(); initGoogleSignIn(); });
       }
     }
-
     document.getElementById('closeAuthModal').addEventListener('click', () => { authModal.classList.add('hidden'); syncBodyScrollLock(); });
     document.getElementById('closeProfileModal').addEventListener('click', () => { document.getElementById('profileModal').classList.add('hidden'); syncBodyScrollLock(); });
     document.getElementById('authTabRegister').addEventListener('click', () => { authMode = 'register'; document.getElementById('authModalTitle').textContent = 'Créer un compte'; document.getElementById('authSubmitBtn').textContent = 'Créer mon compte'; document.getElementById('authNameWrap').classList.remove('hidden'); });
     document.getElementById('authTabLogin').addEventListener('click', () => { authMode = 'login'; document.getElementById('authModalTitle').textContent = 'Connexion'; document.getElementById('authSubmitBtn').textContent = 'Se connecter'; document.getElementById('authNameWrap').classList.add('hidden'); });
-    document.getElementById('authForm').addEventListener('submit', async e => {
+    document.getElementById('authForm').addEventListener('submit', e => {
       e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim().toLowerCase(), password = document.getElementById('authPassword').value, desiredName = document.getElementById('authName').value.trim(), err = document.getElementById('authError');
+      const email = document.getElementById('authEmail').value.trim().toLowerCase(), password = document.getElementById('authPassword').value, name = document.getElementById('authName').value.trim() || email.split('@')[0], err = document.getElementById('authError');
       err.classList.add('hidden');
       if (authMode === 'register') {
-        if (desiredName && isUsernameTakenLocally(desiredName, email)) { err.textContent = 'Ce pseudo est déjà pris.'; err.classList.remove('hidden'); return; }
-        const createdAt = formatDateTime(); users.push({ name: desiredName || '', email, password, createdAt }); saveUsers();
-        currentUser = { name: desiredName || email.split('@')[0], email, createdAt };
+        const createdAt = formatDateTime(); users.push({ name, email, password, createdAt }); saveUsers();
+        currentUser = { name, email, createdAt };
       } else {
         const found = users.find(u => u.email === email && u.password === password);
         if (!found) { err.textContent = 'Identifiants invalides.'; err.classList.remove('hidden'); return; }
-        currentUser = { name: localProfilesMap[email] || found.name || email.split('@')[0], email: found.email, createdAt: found.createdAt || formatDateTime() };
+        currentUser = { name: found.name, email: found.email, createdAt: found.createdAt || formatDateTime() };
       }
-      saveCurrentUser(); updateAuthUI(); authModal.classList.add('hidden'); syncBodyScrollLock(); showToast('Connecté !', 'success');
-      await ensureUniqueUsernameAfterLogin(desiredName);
+      saveCurrentUser(); updateAuthUI(); authModal.classList.add('hidden'); syncBodyScrollLock(); showToast(`Connecté (${currentUser.name}) !`, 'success'); handlePostLoginFlow();
     });
 
+    // Fil & Détail
     function updateStats() {
       const resolved = posts.filter(p => p.status === 'Résolu').length;
       document.getElementById('resolvedCountDesktop').textContent = resolved; document.getElementById('resolvedCountMobile').textContent = resolved;
@@ -895,13 +840,14 @@
         <div class="glass-card border border-white rounded-3xl overflow-hidden soft-shadow"><div class="grid grid-cols-1 md:grid-cols-12"><div class="md:col-span-5 bg-slate-100 aspect-square md:aspect-auto md:min-h-[320px]"><img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-full h-full ${post.imageFit === 'contain' ? 'object-contain' : 'object-cover'}" style="object-position: 50% ${post.imagePosY ?? 50}%;" /></div><div class="md:col-span-7 p-6 space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">${escapeHtml(post.category)} · ${escapeHtml(post.status)}</span>${isOwner ? `<div class="flex items-center gap-1.5"><select id="detailStatusSelect" class="px-2.5 py-1 rounded-xl border border-slate-200 bg-white text-xs font-bold"><option value="Ouvert" ${post.status === 'Ouvert' ? 'selected' : ''}>Ouvert</option><option value="En cours" ${post.status === 'En cours' ? 'selected' : ''}>En cours</option><option value="Résolu" ${post.status === 'Résolu' ? 'selected' : ''}>Résolu</option></select><button type="button" id="editPostBtn" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Modifier</button><button type="button" id="deletePostBtn" class="px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Supprimer</button></div>` : ''}</div><h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(post.title)}</h1>${post.brand ? `<div class="text-xs font-semibold text-slate-500">Modèle : ${escapeHtml(post.brand)}</div>` : ''}<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(post.description)}</p><div class="text-xs text-slate-500 pt-2 border-t border-slate-100">Par <strong>${escapeHtml(post.author)}</strong> · ${escapeHtml(post.createdAt)}</div></div></div></div>
         <div class="glass-card border border-white rounded-3xl p-6 soft-shadow space-y-4"><h2 class="text-base font-extrabold text-slate-900">Réponses (${replies.length})</h2><div class="space-y-3">${replies.length ? replies.map(r => `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1"><div class="flex items-center justify-between text-xs"><strong class="text-slate-900">${escapeHtml(r.author)}</strong><span class="text-slate-400">${escapeHtml(r.createdAt)}</span></div><p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(r.text)}</p></div>`).join('') : '<p class="text-xs text-slate-400">Aucune réponse pour le moment. Sois le premier à aider !</p>'}</div><form id="replyForm" class="space-y-2.5 pt-2 border-t border-slate-100"><textarea id="replyInput" rows="2" required placeholder="Propose une piste ou une étape de diagnostic..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl resize-none"></textarea><div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold cursor-pointer">Envoyer</button></div></form></div>
       `;
-      document.getElementById('detailStatusSelect')?.addEventListener('change', e => { post.status = e.target.value; savePosts(); updateStats(); renderFilters(); renderPosts(); renderDetail(post.id); showToast(`Statut : ${post.status}`, 'success'); });
+      document.getElementById('detailStatusSelect')?.addEventListener('change', e => { post.status = e.target.value; savePosts(); upsertPostToSupabase(post); updateStats(); renderFilters(); renderPosts(); renderDetail(post.id); showToast(`Statut : ${post.status}`, 'success'); });
       document.getElementById('editPostBtn')?.addEventListener('click', () => openPostModal(post));
       document.getElementById('deletePostBtn')?.addEventListener('click', () => { pendingDeletePostId = post.id; document.getElementById('deleteConfirmModal').classList.remove('hidden'); syncBodyScrollLock(); });
       document.getElementById('replyForm')?.addEventListener('submit', e => {
         e.preventDefault(); if (!currentUser) { authModal.classList.remove('hidden'); syncBodyScrollLock(); initGoogleSignIn(); return; }
         const text = document.getElementById('replyInput').value.trim(); if (!text) return;
-        post.replies = post.replies || []; post.replies.push({ id: 'r' + Date.now(), author: currentUser.name, authorEmail: currentUser.email, text, createdAt: formatDateTime() }); savePosts();
+        post.replies = post.replies || []; post.replies.push({ id: 'r' + Date.now(), author: currentUser.name, authorEmail: currentUser.email, text, createdAt: formatDateTime() });
+        savePosts(); upsertPostToSupabase(post);
         if ((post.authorEmail || '').toLowerCase() !== currentUser.email.toLowerCase()) sendLocalNotification(`Nouvelle réponse de ${currentUser.name}`, text.slice(0, 80), post.id);
         renderDetail(post.id); renderPosts(); showToast('Réponse ajoutée !', 'success');
       });
@@ -909,7 +855,8 @@
 
     document.getElementById('cancelDeleteBtn').addEventListener('click', () => { pendingDeletePostId = null; document.getElementById('deleteConfirmModal').classList.add('hidden'); syncBodyScrollLock(); });
     document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-      if (!pendingDeletePostId) return; posts = posts.filter(p => p.id !== pendingDeletePostId); pendingDeletePostId = null; savePosts();
+      if (!pendingDeletePostId) return; const deletedId = pendingDeletePostId; posts = posts.filter(p => p.id !== deletedId); pendingDeletePostId = null; savePosts();
+      if (supabaseClient) { try { supabaseClient.from('posts').delete().eq('id', deletedId); } catch {} }
       document.getElementById('deleteConfirmModal').classList.add('hidden'); document.getElementById('detailView').classList.add('hidden'); document.getElementById('feedView').classList.remove('hidden'); syncBodyScrollLock(); updateStats(); renderPosts(); showToast('Annonce supprimée.', 'info');
     });
 
@@ -923,15 +870,18 @@
     document.getElementById('cropYSlider').addEventListener('input', e => { newPostImagePosY = Number(e.target.value); document.getElementById('cropYValue').textContent = `${newPostImagePosY}%`; document.getElementById('postImagePreview').style.objectPosition = `50% ${newPostImagePosY}%`; });
     document.getElementById('newPostForm').addEventListener('submit', e => {
       e.preventDefault();
+      let targetPost = null;
       if (editingPostId) {
         const idx = posts.findIndex(p => p.id === editingPostId);
-        if (idx !== -1) posts[idx] = { ...posts[idx], title: document.getElementById('postTitle').value.trim(), category: document.getElementById('postCategory').value, brand: document.getElementById('postBrand').value.trim(), description: document.getElementById('postDescription').value.trim(), image: newPostImageData, imageFit: newPostImageFit, imagePosY: newPostImagePosY };
+        if (idx !== -1) { posts[idx] = { ...posts[idx], title: document.getElementById('postTitle').value.trim(), category: document.getElementById('postCategory').value, brand: document.getElementById('postBrand').value.trim(), description: document.getElementById('postDescription').value.trim(), image: newPostImageData, imageFit: newPostImageFit, imagePosY: newPostImagePosY }; targetPost = posts[idx]; }
         showToast('Annonce modifiée !', 'success');
       } else {
-        posts.unshift({ id: 'p' + Date.now(), title: document.getElementById('postTitle').value.trim(), category: document.getElementById('postCategory').value, brand: document.getElementById('postBrand').value.trim(), description: document.getElementById('postDescription').value.trim(), author: currentUser.name, authorEmail: currentUser.email, createdAt: formatDateTime(), status: 'Ouvert', image: newPostImageData, imageFit: newPostImageFit, imagePosY: newPostImagePosY, replies: [] });
+        targetPost = { id: 'p' + Date.now(), title: document.getElementById('postTitle').value.trim(), category: document.getElementById('postCategory').value, brand: document.getElementById('postBrand').value.trim(), description: document.getElementById('postDescription').value.trim(), author: currentUser.name, authorEmail: currentUser.email, createdAt: formatDateTime(), status: 'Ouvert', image: newPostImageData, imageFit: newPostImageFit, imagePosY: newPostImagePosY, replies: [] };
+        posts.unshift(targetPost);
         showToast('Annonce publiée !', 'success');
       }
-      savePosts(); newPostModal.classList.add('hidden'); syncBodyScrollLock(); updateStats(); renderPosts(); if (editingPostId && selectedPostId === editingPostId) renderDetail(selectedPostId); editingPostId = null;
+      savePosts(); if (targetPost) upsertPostToSupabase(targetPost);
+      newPostModal.classList.add('hidden'); syncBodyScrollLock(); updateStats(); renderPosts(); if (editingPostId && selectedPostId === editingPostId) renderDetail(selectedPostId); editingPostId = null;
     });
 
     document.getElementById('backToFeedBtn').addEventListener('click', () => { document.getElementById('detailView').classList.add('hidden'); document.getElementById('feedView').classList.remove('hidden'); });
@@ -957,7 +907,7 @@
 
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(reg => { swRegistration = reg; }).catch(() => {}); }); }
 
-    updateNotifBtnUI(); updateNotifInboxBadge(); updateAuthUI(); updateStats(); renderFilters(); renderPosts();
+    updateNotifBtnUI(); updateNotifInboxBadge(); updateAuthUI(); updateStats(); renderFilters(); renderPosts(); syncPostsFromSupabase();
     if (!currentUser && safeLoadJSON(STORAGE_INFO_SEEN, null) !== '1') openInfoModal({ requireCountdown: true });
   </script>
 </body>
