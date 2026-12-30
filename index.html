@@ -751,6 +751,7 @@
   return matchesDisplayMode || window.navigator.standalone === true;
 }
 
+// À garder UNE SEULE FOIS dans <script> (supprime l'ancien bloc doublon)
 const openInstallBtn = document.getElementById('openInstallBtn');
 
 function syncInstallButtonVisibility() {
