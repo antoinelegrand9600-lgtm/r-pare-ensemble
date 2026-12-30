@@ -8,6 +8,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%232563eb%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%234f46e5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M22%2042l20-20m-5-5l10%2010m-25%205l-7%207a4.2%204.2%200%20006%206l7-7m7-15a7.5%207.5%200%200110.6%2010.6l-5.5%205.5-10.6-10.6%205.5-5.5z%22/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href="manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Répar'Ensemble" />
@@ -66,7 +67,32 @@
 <body class="text-slate-800 antialiased">
 
   <!-- Toast notification (sans alert()) -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-xl border animate-fade-in"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-xl border animate-fade-in"></div>
+
+  <!-- BANDEAU INVITE NOTIFICATIONS POST-CONNEXION -->
+  <div id="notifPromptBanner" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-sm z-[90] glass-card bg-white/95 border border-blue-200 rounded-2xl p-4 shadow-2xl animate-fade-in">
+    <div class="flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-extrabold text-slate-900">Activer les notifications ?</div>
+        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+          Reçois une alerte dès que quelqu'un répond à l'une de tes annonces.
+        </p>
+        <div class="flex items-center gap-2 mt-3">
+          <button id="acceptNotifPromptBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            Activer
+          </button>
+          <button id="dismissNotifPromptBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
+            Plus tard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- En-tête principal -->
   <header class="sticky top-0 z-40 glass-card border-b border-white/80 soft-shadow pt-[env(safe-area-inset-top)]">
@@ -90,6 +116,21 @@
             <span id="resolvedCountDesktop">0</span> résolues
           </div>
 
+          <!-- Bouton Boîte de notifications -->
+          <button
+            id="openNotifInboxBtn"
+            type="button"
+            class="inline-flex items-center justify-center w-[38px] sm:w-[42px] h-[38px] sm:h-[42px] rounded-xl sm:rounded-2xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-slate-600 hover:text-blue-700 transition cursor-pointer shrink-0 relative"
+            title="Boîte de notifications"
+            aria-label="Boîte de notifications"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z" />
+            </svg>
+            <span id="notifInboxBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">0</span>
+          </button>
+
+          <!-- Bouton Cloche (permission push) -->
           <button
             id="enableNotifBtn"
             type="button"
@@ -254,6 +295,115 @@
     </section>
 
   </main>
+
+  <!-- MODALE : BOÎTE DE NOTIFICATIONS -->
+  <div id="notifInboxModal" class="hidden fixed inset-0 z-[72] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[85dvh] flex flex-col border border-slate-100 overflow-hidden animate-fade-in my-auto">
+      <div class="shrink-0 px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Boîte de notifications</h2>
+          <p class="text-xs text-slate-500">Historique de tes alertes et dates précises</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="clearNotifInboxBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-[11px] font-bold transition cursor-pointer">
+            Tout vider
+          </button>
+          <button id="closeNotifInboxModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+        </div>
+      </div>
+      <div id="notifInboxList" class="overflow-y-auto flex-1 p-4 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODALE : ONBOARDING CENTRES D'INTÉRÊT (APRÈS CONNEXION) -->
+  <div id="interestsModal" class="hidden fixed inset-0 z-[78] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Qu'est-ce qui t'intéresse le plus ?</h2>
+          <p class="text-xs text-slate-500">Choisis un ou plusieurs domaines pour personnaliser ton expérience</p>
+        </div>
+        <button id="closeInterestsModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="interestsGrid" class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-interest="Bricolage" class="interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
+            <span class="text-lg">🛠️</span>
+            <span class="text-xs font-bold text-slate-800">Bricolage</span>
+          </button>
+          <button type="button" data-interest="Téléphone / PC" class="interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
+            <span class="text-lg">📱</span>
+            <span class="text-xs font-bold text-slate-800">Téléphones / PC</span>
+          </button>
+          <button type="button" data-interest="Électroménager" class="interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
+            <span class="text-lg">🔌</span>
+            <span class="text-xs font-bold text-slate-800">Électroménager</span>
+          </button>
+          <button type="button" data-interest="Auto / Vélo" class="interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
+            <span class="text-lg">🚲</span>
+            <span class="text-xs font-bold text-slate-800">Auto / Vélo</span>
+          </button>
+          <button type="button" data-interest="Autre" class="interest-chip col-span-2 p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
+            <span class="text-lg">✨</span>
+            <span class="text-xs font-bold text-slate-800">Autre / Un peu de tout</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="skipInterestsBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer">
+            Passer
+          </button>
+          <button id="saveInterestsBtn" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            Valider mes choix
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : GUIDE D'INSTALLATION PWA (iOS / ANDROID) -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-[75] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Installer Répar'Ensemble</h2>
+          <p class="text-xs text-slate-500">Indispensable pour recevoir les notifications push</p>
+        </div>
+        <button id="closeInstallGuideModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm text-slate-700">
+        <div id="iosGuideBlock" class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/70 space-y-1.5">
+          <div class="font-extrabold text-blue-900">Sur iPhone / iPad (Safari)</div>
+          <ol class="list-decimal list-inside text-xs text-blue-800 space-y-1 leading-relaxed">
+            <li>Appuie sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut).</li>
+            <li>Choisis <strong>Sur l'écran d'accueil</strong> puis <strong>Ajouter</strong>.</li>
+            <li>Ouvre <strong>Répar'Ensemble</strong> depuis l'icône, puis appuie sur la cloche.</li>
+          </ol>
+        </div>
+
+        <div id="androidGuideBlock" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div class="font-extrabold text-slate-900">Sur Android / Ordinateur</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Installe l'app en un clic ou via le menu du navigateur (<strong>Installer l'application</strong> / <strong>Ajouter à l'écran d'accueil</strong>).
+          </p>
+          <button
+            id="triggerInstallBtn"
+            type="button"
+            class="hidden w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+          >
+            Installer l'application maintenant
+          </button>
+        </div>
+
+        <div class="flex justify-end">
+          <button id="ackInstallGuideBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+            Compris
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODALE : POSTER UNE PANNE -->
   <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
@@ -569,6 +719,15 @@
       return outputArray;
     }
 
+    function isIosDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
     async function subscribeToPush(authUser = null) {
       const targetUser = authUser || currentUser;
       if (!supabaseClient || !targetUser?.email || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
@@ -601,6 +760,8 @@
     const STORAGE_CURRENT_USER = 'repar_ensemble_current_user_v1';
     const STORAGE_VOTES = 'repar_ensemble_votes_v1';
     const STORAGE_INFO_SEEN = 'repar_ensemble_info_seen_v1';
+    const STORAGE_NOTIF_INBOX = 'repar_ensemble_notif_inbox_v1';
+    const STORAGE_INTERESTS = 'repar_ensemble_interests_v1';
 
     const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_s85ra5I4QYfOBAdYr7EmDA_4u3OXidO';
@@ -899,6 +1060,8 @@
     let users = safeLoadJSON(STORAGE_USERS, []);
     let currentUser = safeLoadJSON(STORAGE_CURRENT_USER, null);
     let userVotes = safeLoadJSON(STORAGE_VOTES, []);
+    let notifInbox = safeLoadJSON(STORAGE_NOTIF_INBOX, []);
+    let userInterestsMap = safeLoadJSON(STORAGE_INTERESTS, {});
 
     let authMode = 'register';
     let activeTab = 'help';
@@ -914,7 +1077,16 @@
     let newPostImagePosY = 50;
 
     function syncBodyScrollLock() {
-      const anyOpen = ['newPostModal', 'authModal', 'deleteConfirmModal', 'profileModal', 'infoModal'].some(id => {
+      const anyOpen = [
+        'newPostModal',
+        'authModal',
+        'deleteConfirmModal',
+        'profileModal',
+        'infoModal',
+        'installGuideModal',
+        'notifInboxModal',
+        'interestsModal'
+      ].some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
       });
@@ -929,12 +1101,184 @@
         info: 'bg-slate-900 text-white border-slate-700',
         error: 'bg-rose-600 text-white border-rose-500'
       };
-      el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-xl border animate-fade-in ${styles[type] || styles.info}`;
+      el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-xl border animate-fade-in ${styles[type] || styles.info}`;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
+
+    // =========================================================================
+    // BOÎTE DE NOTIFICATIONS (HISTORIQUE + DATES PRÉCISES)
+    // =========================================================================
+    const notifInboxModal = document.getElementById('notifInboxModal');
+    const notifInboxBadge = document.getElementById('notifInboxBadge');
+    const notifInboxList = document.getElementById('notifInboxList');
+
+    function saveNotifInbox() {
+      try { localStorage.setItem(STORAGE_NOTIF_INBOX, JSON.stringify(notifInbox.slice(0, 50))); } catch {}
+    }
+
+    function updateNotifInboxBadge() {
+      const unread = notifInbox.filter(n => !n.read).length;
+      if (unread > 0) {
+        notifInboxBadge.textContent = unread > 9 ? '9+' : String(unread);
+        notifInboxBadge.classList.remove('hidden');
+      } else {
+        notifInboxBadge.classList.add('hidden');
+      }
+    }
+
+    function addNotificationToInbox(title, body, postId = null) {
+      notifInbox.unshift({
+        id: 'n' + Date.now() + Math.floor(Math.random() * 1000),
+        title,
+        body,
+        date: formatDateTime(),
+        postId,
+        read: false
+      });
+      notifInbox = notifInbox.slice(0, 50);
+      saveNotifInbox();
+      updateNotifInboxBadge();
+    }
+
+    function renderNotifInbox() {
+      if (notifInbox.length === 0) {
+        notifInboxList.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
+            Aucune notification pour le moment.
+          </div>
+        `;
+        return;
+      }
+      notifInboxList.innerHTML = notifInbox.map(item => `
+        <div data-notif-id="${escapeHtml(item.id)}" data-post-id="${escapeHtml(item.postId || '')}" class="notif-item p-3.5 rounded-2xl border ${item.read ? 'bg-white border-slate-200/80' : 'bg-blue-50/60 border-blue-200'} space-y-1 transition ${item.postId ? 'cursor-pointer hover:border-blue-300' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.title)}</div>
+            <span class="shrink-0 text-[10px] font-semibold text-slate-400">${escapeHtml(item.date)}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.body)}</p>
+        </div>
+      `).join('');
+
+      notifInboxList.querySelectorAll('.notif-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const pId = el.dataset.postId;
+          if (pId && posts.some(p => p.id === pId)) {
+            closeNotifInboxModal();
+            selectedPostId = pId;
+            document.getElementById('feedView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            renderDetail(selectedPostId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
+    function openNotifInboxModal() {
+      notifInbox.forEach(n => { n.read = true; });
+      saveNotifInbox();
+      updateNotifInboxBadge();
+      renderNotifInbox();
+      notifInboxModal.classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeNotifInboxModal() {
+      notifInboxModal.classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    document.getElementById('openNotifInboxBtn').addEventListener('click', openNotifInboxModal);
+    document.getElementById('closeNotifInboxModal').addEventListener('click', closeNotifInboxModal);
+    document.getElementById('clearNotifInboxBtn').addEventListener('click', () => {
+      notifInbox = [];
+      saveNotifInbox();
+      updateNotifInboxBadge();
+      renderNotifInbox();
+      showToast('Boîte de notifications vidée.', 'info');
+    });
+    notifInboxModal.addEventListener('click', (e) => {
+      if (e.target === notifInboxModal) closeNotifInboxModal();
+    });
+
+    // =========================================================================
+    // ONBOARDING CENTRES D'INTÉRÊT (POPUP APRÈS CONNEXION)
+    // =========================================================================
+    const interestsModal = document.getElementById('interestsModal');
+    let selectedInterests = new Set();
+
+    function saveUserInterestsMap() {
+      try { localStorage.setItem(STORAGE_INTERESTS, JSON.stringify(userInterestsMap)); } catch {}
+    }
+
+    function refreshInterestChipsUI() {
+      document.querySelectorAll('.interest-chip').forEach(btn => {
+        const active = selectedInterests.has(btn.dataset.interest);
+        btn.className = active
+          ? 'interest-chip p-3 rounded-2xl border border-blue-500 bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5 ring-2 ring-blue-500/20'
+          : 'interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5';
+        if (btn.dataset.interest === 'Autre') btn.classList.add('col-span-2');
+      });
+    }
+
+    document.querySelectorAll('.interest-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.interest;
+        if (selectedInterests.has(val)) selectedInterests.delete(val);
+        else selectedInterests.add(val);
+        refreshInterestChipsUI();
+      });
+    });
+
+    function openInterestsModal() {
+      const existing = currentUser?.email ? (userInterestsMap[currentUser.email] || []) : [];
+      selectedInterests = new Set(existing);
+      refreshInterestChipsUI();
+      interestsModal.classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeInterestsModal() {
+      interestsModal.classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    function maybeShowInterestsAfterLogin() {
+      if (!currentUser?.email) return;
+      if (Array.isArray(userInterestsMap[currentUser.email])) return;
+      openInterestsModal();
+    }
+
+    document.getElementById('closeInterestsModal').addEventListener('click', closeInterestsModal);
+    document.getElementById('skipInterestsBtn').addEventListener('click', () => {
+      if (currentUser?.email) {
+        userInterestsMap[currentUser.email] = [];
+        saveUserInterestsMap();
+      }
+      closeInterestsModal();
+      maybePromptNotificationsAfterLogin();
+    });
+    document.getElementById('saveInterestsBtn').addEventListener('click', () => {
+      const chosen = Array.from(selectedInterests);
+      if (currentUser?.email) {
+        userInterestsMap[currentUser.email] = chosen;
+        saveUserInterestsMap();
+      }
+      closeInterestsModal();
+      if (chosen.length === 1 && CATEGORIES.includes(chosen[0])) {
+        activeCategory = chosen[0];
+        renderFilters();
+        renderPosts();
+      }
+      showToast(chosen.length ? 'Préférences enregistrées !' : 'Choix enregistrés.', 'success');
+      maybePromptNotificationsAfterLogin();
+    });
+    interestsModal.addEventListener('click', (e) => {
+      if (e.target === interestsModal) closeInterestsModal();
+    });
 
     function updateAuthUI() {
       const area = document.getElementById('authArea');
@@ -1315,7 +1659,7 @@
           renderDetail(post.id);
           renderPosts();
           showToast('Solution validée ! L’annonce passe en Résolu.', 'success');
-          sendLocalNotification("Panne résolue !", `Une solution a été validée sur « ${post.title} ».`);
+          sendLocalNotification("Panne résolue !", `Une solution a été validée sur « ${post.title} ».`, post.id);
         });
       });
 
@@ -1386,6 +1730,7 @@
           renderDetail(post.id);
           renderPosts();
           showToast('Réponse ajoutée au fil !', 'success');
+          sendLocalNotification("Nouvelle sous-réponse", `${currentUser.name} a répondu sur « ${post.title} ».`, post.id);
         });
       });
 
@@ -1481,7 +1826,7 @@
         renderDetail(post.id);
         renderPosts();
         showToast('Ta réponse a été publiée !', 'success');
-        sendLocalNotification("Nouvelle réponse", `${currentUser.name} a répondu sur « ${post.title} ».`);
+        sendLocalNotification("Nouvelle réponse", `${currentUser.name} a répondu sur « ${post.title} ».`, post.id);
       });
     }
 
@@ -1514,6 +1859,14 @@
       return JSON.parse(jsonPayload);
     }
 
+    function handlePostLoginFlow() {
+      if (currentUser?.email && !Array.isArray(userInterestsMap[currentUser.email])) {
+        openInterestsModal();
+      } else {
+        maybePromptNotificationsAfterLogin();
+      }
+    }
+
     function handleGoogleCredential(response) {
       try {
         const payload = decodeJwtPayload(response.credential);
@@ -1530,7 +1883,7 @@
         updateAuthUI();
         closeAuthModal();
         showToast(`Connecté avec Google (${name}) !`, 'success');
-        if (Notification.permission === 'granted') subscribeToPush(currentUser);
+        handlePostLoginFlow();
         if (selectedPostId) renderDetail(selectedPostId);
       } catch (err) {
         showAuthError('Impossible de valider la connexion Google. Réessaie.');
@@ -1674,7 +2027,7 @@
         updateAuthUI();
         closeAuthModal();
         showToast(`Bienvenue ${name} !`, 'success');
-        if (Notification.permission === 'granted') subscribeToPush(currentUser);
+        handlePostLoginFlow();
       } else {
         const found = users.find(u => u.email === email && u.password === password);
         if (!found) return showAuthError('E-mail ou mot de passe incorrect.');
@@ -1684,7 +2037,7 @@
         updateAuthUI();
         closeAuthModal();
         showToast(`Bon retour ${found.name} !`, 'success');
-        if (Notification.permission === 'granted') subscribeToPush(currentUser);
+        handlePostLoginFlow();
       }
       if (selectedPostId) renderDetail(selectedPostId);
     });
@@ -1701,6 +2054,7 @@
       const userPosts = posts.filter(p => p.authorEmail === currentUser.email);
       const userResolvedPosts = userPosts.filter(p => p.status === 'Résolu').length;
       const initials = currentUser.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+      const myInterests = Array.isArray(userInterestsMap[currentUser.email]) ? userInterestsMap[currentUser.email] : [];
 
       document.getElementById('profileModalBody').innerHTML = `
         <div class="flex items-center gap-3.5">
@@ -1724,7 +2078,24 @@
             <div class="text-xs font-semibold text-emerald-900/80 mt-0.5">Annonces résolues</div>
           </div>
         </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">Mes domaines favoris</span>
+            <button id="editInterestsBtn" type="button" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">Modifier</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${myInterests.length > 0
+              ? myInterests.map(i => `<span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-700">${escapeHtml(i)}</span>`).join('')
+              : `<span class="text-[11px] text-slate-400">Aucun domaine sélectionné</span>`
+            }
+          </div>
+        </div>
       `;
+      document.getElementById('editInterestsBtn').addEventListener('click', () => {
+        closeProfileModal();
+        openInterestsModal();
+      });
       profileModal.classList.remove('hidden');
       syncBodyScrollLock();
     }
@@ -2151,6 +2522,49 @@
       if (e.target === infoModal && !infoRequiresAck) closeInfoModal();
     });
 
+    // =========================================================================
+    // GUIDE D'INSTALLATION PWA (iOS / ANDROID)
+    // =========================================================================
+    const installGuideModal = document.getElementById('installGuideModal');
+    const triggerInstallBtn = document.getElementById('triggerInstallBtn');
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      triggerInstallBtn.classList.remove('hidden');
+    });
+
+    function openInstallGuideModal() {
+      document.getElementById('iosGuideBlock').classList.toggle('opacity-60', !isIosDevice());
+      triggerInstallBtn.classList.toggle('hidden', !deferredInstallPrompt);
+      installGuideModal.classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeInstallGuideModal() {
+      installGuideModal.classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    triggerInstallBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      triggerInstallBtn.classList.add('hidden');
+      if (choice.outcome === 'accepted') {
+        closeInstallGuideModal();
+        showToast("Application installée ! Tu peux activer la cloche.", 'success');
+      }
+    });
+
+    document.getElementById('closeInstallGuideModal').addEventListener('click', closeInstallGuideModal);
+    document.getElementById('ackInstallGuideBtn').addEventListener('click', closeInstallGuideModal);
+    installGuideModal.addEventListener('click', (e) => {
+      if (e.target === installGuideModal) closeInstallGuideModal();
+    });
+
     function goBackToFeed() {
       selectedPostId = null;
       document.getElementById('detailView').classList.add('hidden');
@@ -2222,7 +2636,7 @@
     });
 
     // =========================================================================
-    // PWA (SERVICE WORKER) & NOTIFICATIONS LOCALES
+    // PWA (SERVICE WORKER) & NOTIFICATIONS LOCALES + INVITE POST-CONNEXION
     // =========================================================================
     let swRegistration = null;
 
@@ -2235,8 +2649,12 @@
     }
 
     const STORAGE_NOTIF_ENABLED = 'repar_ensemble_notif_enabled_v1';
+    const STORAGE_NOTIF_PROMPTED = 'repar_ensemble_notif_prompted_v1';
     const enableNotifBtn = document.getElementById('enableNotifBtn');
     const notifStatusDot = document.getElementById('notifStatusDot');
+    const notifPromptBanner = document.getElementById('notifPromptBanner');
+    const acceptNotifPromptBtn = document.getElementById('acceptNotifPromptBtn');
+    const dismissNotifPromptBtn = document.getElementById('dismissNotifPromptBtn');
 
     function isNotifEnabled() {
       if (!('Notification' in window) || Notification.permission !== 'granted') return false;
@@ -2266,7 +2684,58 @@
       enableNotifBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
 
-    function sendLocalNotification(title, body) {
+    function maybePromptNotificationsAfterLogin() {
+      if (!('Notification' in window)) return;
+
+      if (Notification.permission === 'granted') {
+        subscribeToPush(currentUser);
+        return;
+      }
+
+      if (Notification.permission === 'denied') return;
+      try {
+        if (localStorage.getItem(STORAGE_NOTIF_PROMPTED) === '1') return;
+      } catch {}
+
+      if (isIosDevice() && !isStandaloneApp()) {
+        openInstallGuideModal();
+        return;
+      }
+
+      if (notifPromptBanner) {
+        notifPromptBanner.classList.remove('hidden');
+      }
+    }
+
+    if (acceptNotifPromptBtn) {
+      acceptNotifPromptBtn.addEventListener('click', async () => {
+        notifPromptBanner.classList.add('hidden');
+        try { localStorage.setItem(STORAGE_NOTIF_PROMPTED, '1'); } catch {}
+
+        const result = await Notification.requestPermission();
+        if (result === 'granted') {
+          setNotifEnabled(true);
+          updateNotifBtnUI();
+          await subscribeToPush(currentUser);
+          sendLocalNotification("Répar'Ensemble", "Super ! Tu recevras les alertes de réponse.");
+          showToast('Notifications activées !', 'success');
+        } else {
+          setNotifEnabled(false);
+          updateNotifBtnUI();
+          showToast('Notifications non activées.', 'info');
+        }
+      });
+    }
+
+    if (dismissNotifPromptBtn) {
+      dismissNotifPromptBtn.addEventListener('click', () => {
+        notifPromptBanner.classList.add('hidden');
+        try { localStorage.setItem(STORAGE_NOTIF_PROMPTED, '1'); } catch {}
+      });
+    }
+
+    function sendLocalNotification(title, body, postId = null) {
+      addNotificationToInbox(title, body, postId);
       if (!isNotifEnabled()) return;
       const options = {
         body,
@@ -2281,6 +2750,11 @@
     }
 
     enableNotifBtn.addEventListener('click', async () => {
+      if (isIosDevice() && !isStandaloneApp()) {
+        openInstallGuideModal();
+        showToast("Sur iPhone/iPad, ajoute l'app à l'écran d'accueil pour activer les push.", 'info');
+        return;
+      }
       if (!('Notification' in window)) {
         showToast("Ton navigateur ne supporte pas les notifications.", 'error');
         return;
@@ -2290,6 +2764,7 @@
         setNotifEnabled(nextState);
         updateNotifBtnUI();
         if (nextState) {
+          await subscribeToPush(currentUser);
           sendLocalNotification("Répar'Ensemble", "Les notifications sont réactivées sur cet appareil !");
           showToast('Notifications activées !', 'success');
         } else {
@@ -2305,6 +2780,7 @@
       if (result === 'granted') {
         setNotifEnabled(true);
         updateNotifBtnUI();
+        await subscribeToPush(currentUser);
         sendLocalNotification("Répar'Ensemble", "Super ! Tu recevras les alertes de réponse.");
         showToast('Notifications activées !', 'success');
       } else {
@@ -2316,6 +2792,7 @@
 
     // Initialisation
     updateNotifBtnUI();
+    updateNotifInboxBadge();
     updateAuthUI();
     updateStats();
     updateTabsUI();
