@@ -735,32 +735,49 @@
     }
 
     function isStandaloneApp() {
-      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const modes = [
+    '(display-mode: standalone)',
+    '(display-mode: window-controls-overlay)',
+    '(display-mode: minimal-ui)',
+    '(display-mode: fullscreen)'
+  ];
+  const matchesDisplayMode = modes.some((query) => {
+    try {
+      return window.matchMedia(query).matches;
+    } catch {
+      return false;
     }
+  });
+  return matchesDisplayMode || window.navigator.standalone === true;
+}
 
-    async function subscribeToPush(authUser = null) {
-      const targetUser = authUser || currentUser;
-      if (!supabaseClient || !targetUser?.email || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
-        const subJson = sub.toJSON();
-        await supabaseClient.from('push_subscriptions').upsert(
-          {
-            user_email: targetUser.email.toLowerCase(),
-            endpoint: subJson.endpoint,
-            p256dh: subJson.keys.p256dh,
-            auth: subJson.keys.auth
-          },
-          { onConflict: 'endpoint' }
-        );
-      } catch (err) {
-        console.warn('Erreur abonnement push:', err);
+const openInstallBtn = document.getElementById('openInstallBtn');
+
+function syncInstallButtonVisibility() {
+  if (!openInstallBtn) return;
+  openInstallBtn.classList.toggle('hidden', isStandaloneApp());
+}
+
+if (openInstallBtn) {
+  openInstallBtn.addEventListener('click', openInstallGuideModal);
+  syncInstallButtonVisibility();
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    triggerInstallBtn.classList.add('hidden');
+    syncInstallButtonVisibility();
+  });
+
+  ['standalone', 'window-controls-overlay', 'minimal-ui', 'fullscreen'].forEach((mode) => {
+    try {
+      const mql = window.matchMedia(`(display-mode: ${mode})`);
+      if (mql.addEventListener) {
+        mql.addEventListener('change', syncInstallButtonVisibility);
       }
-    }
+    } catch {}
+  });
+}
+    
 
     // =========================================================================
     // CONSTANTES & STOCKAGE LOCAL
