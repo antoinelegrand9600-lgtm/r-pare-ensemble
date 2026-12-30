@@ -933,7 +933,7 @@
       else maybePromptNotificationsAfterLogin();
     }
 
-    // Pseudo unique après connexion
+    // Pseudo unique après connexion (avec repli local sur 401/403/404)
     const usernameModal = document.getElementById('usernameModal');
     const usernameForm = document.getElementById('usernameForm');
     const usernameInput = document.getElementById('usernameInput');
@@ -955,9 +955,9 @@
             .from('profiles')
             .select('username')
             .eq('email', lowerEmail)
-            .maybeSingle();
-          if (!error && data?.username) {
-            currentUser.name = data.username;
+            .limit(1);
+          if (!error && data?.[0]?.username) {
+            currentUser.name = data[0].username;
             saveCurrentUser();
             updateAuthUI();
             return true;
@@ -1011,79 +1011,59 @@
           return;
         }
 
-if (supabaseClient) {
-  let supabaseOk = true;
+        if (supabaseClient) {
+          let supabaseOk = true;
 
-  const { data: existing, error: checkError } = await supabaseClient
-    .from('profiles')
-    .select('email, username')
-    .ilike('username', chosen)
-    .limit(1);
+          const { data: existing, error: checkError } = await supabaseClient
+            .from('profiles')
+            .select('email, username')
+            .ilike('username', chosen)
+            .limit(1);
 
-  if (checkError) {
-    const isAuthOrMissingTable =
-      checkError.code === '42501' ||
-      checkError.code === '42P01' ||
-      /401|403|404|permission|unauthorized|jwt/i.test(checkError.message || '');
+          if (checkError) {
+            const isAuthOrMissingTable =
+              checkError.code === '42501' ||
+              checkError.code === '42P01' ||
+              /401|403|404|permission|unauthorized|jwt/i.test(checkError.message || '');
 
-    if (!isAuthOrMissingTable) {
-      usernameError.textContent = `Supabase (${checkError.code || 'erreur'}) : ${checkError.message}`;
-      usernameError.classList.remove('hidden');
-      return;
-    }
-    supabaseOk = false;
-    showToast('Pseudo enregistré en local (vérification Supabase indisponible).', 'info');
-  }
-
-  if (supabaseOk) {
-    const conflict = (existing || []).find(
-      (row) => (row.email || '').toLowerCase() !== lowerEmail
-    );
-    if (conflict) {
-      usernameError.textContent = 'Ce pseudo est déjà pris. Choisis-en un autre.';
-      usernameError.classList.remove('hidden');
-      return;
-    }
-
-    const { error: upsertError } = await supabaseClient
-      .from('profiles')
-      .upsert({ email: lowerEmail, username: chosen }, { onConflict: 'email' });
-
-    if (upsertError) {
-      const isAuthOrMissingTable =
-        upsertError.code === '42501' ||
-        upsertError.code === '42P01' ||
-        /401|403|404|permission|unauthorized|jwt/i.test(upsertError.message || '');
-
-      if (!isAuthOrMissingTable) {
-        usernameError.textContent = upsertError.code === '23505'
-          ? 'Ce pseudo vient d’être pris par quelqu’un d’autre.'
-          : `Supabase (${upsertError.code || 'erreur'}) : ${upsertError.message}`;
-        usernameError.classList.remove('hidden');
-        return;
-      }
-      showToast('Pseudo enregistré en local (vérification Supabase indisponible).', 'info');
-    }
-  }
-}
-          if (checkError) throw checkError;
-
-          if (existing && (existing.email || '').toLowerCase() !== lowerEmail) {
-            usernameError.textContent = 'Ce pseudo est déjà pris. Choisis-en un autre.';
-            usernameError.classList.remove('hidden');
-            return;
+            if (!isAuthOrMissingTable) {
+              usernameError.textContent = `Supabase (${checkError.code || 'erreur'}) : ${checkError.message}`;
+              usernameError.classList.remove('hidden');
+              return;
+            }
+            supabaseOk = false;
+            showToast('Pseudo enregistré en local (vérification Supabase indisponible).', 'info');
           }
 
-          const { error: upsertError } = await supabaseClient
-            .from('profiles')
-            .upsert({ email: lowerEmail, username: chosen }, { onConflict: 'email' });
+          if (supabaseOk) {
+            const conflict = (existing || []).find(
+              row => (row.email || '').toLowerCase() !== lowerEmail
+            );
+            if (conflict) {
+              usernameError.textContent = 'Ce pseudo est déjà pris. Choisis-en un autre.';
+              usernameError.classList.remove('hidden');
+              return;
+            }
 
-          if (upsertError) {
-            usernameError.textContent = upsertError.code === '23505'
-              ? 'Ce pseudo vient d’être pris par quelqu’un d’autre.'
-              : "Impossible d'enregistrer ce pseudo pour le moment.";
-            usernameError.classList.remove('hidden');
-            return;
+            const { error: upsertError } = await supabaseClient
+              .from('profiles')
+              .upsert({ email: lowerEmail, username: chosen }, { onConflict: 'email' });
+
+            if (upsertError) {
+              const isAuthOrMissingTable =
+                upsertError.code === '42501' ||
+                upsertError.code === '42P01' ||
+                /401|403|404|permission|unauthorized|jwt/i.test(upsertError.message || '');
+
+              if (!isAuthOrMissingTable) {
+                usernameError.textContent = upsertError.code === '23505'
+                  ? 'Ce pseudo vient d’être pris par quelqu’un d’autre.'
+                  : `Supabase (${upsertError.code || 'erreur'}) : ${upsertError.message}`;
+                usernameError.classList.remove('hidden');
+                return;
+              }
+              showToast('Pseudo enregistré en local (vérification Supabase indisponible).', 'info');
+            }
           }
         }
 
@@ -1100,8 +1080,8 @@ if (supabaseClient) {
         syncBodyScrollLock();
         showToast(`Pseudo validé : ${chosen} !`, 'success');
         handlePostLoginFlow();
-      } catch {
-        usernameError.textContent = 'Erreur réseau lors de la vérification du pseudo.';
+      } catch (err) {
+        usernameError.textContent = `Erreur réseau : ${err?.message || 'connexion impossible'}.`;
         usernameError.classList.remove('hidden');
       } finally {
         saveUsernameBtn.disabled = false;
