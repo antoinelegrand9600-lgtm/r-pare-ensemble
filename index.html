@@ -256,7 +256,7 @@
 
     <section id="detailView" class="hidden space-y-5 animate-fade-in">
       <button id="backToFeedBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl glass-card border border-white text-sm font-semibold text-slate-700 hover:text-blue-600 soft-shadow transition cursor-pointer">
-        Retour aux annonces
+        ← Retour aux annonces
       </button>
       <div id="detailContent"></div>
     </section>
@@ -386,7 +386,7 @@
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[88dvh] flex flex-col overflow-hidden border border-slate-100 animate-fade-in my-auto">
       <div class="shrink-0 bg-white px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Poster une panne</h2>
+          <h2 id="newPostModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Poster une panne</h2>
           <p class="text-xs text-slate-500">Décris ton appareil et cadre bien la photo</p>
         </div>
         <button id="closeNewPostModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base font-bold transition cursor-pointer shrink-0">✕</button>
@@ -439,7 +439,7 @@
         </div>
         <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
           <button type="button" id="cancelNewPostBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Annuler</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold cursor-pointer">Publier l'annonce</button>
+          <button type="submit" id="newPostSubmitBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold cursor-pointer">Publier l'annonce</button>
         </div>
       </form>
     </div>
@@ -473,13 +473,6 @@
             <label for="authPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Mot de passe</label>
             <input id="authPassword" type="password" required minlength="6" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
           </div>
-          <div id="turnstileContainer" class="flex justify-center pt-1"></div>
-          <div id="fallbackCaptchaWrap" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200">
-            <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
-              <input id="fallbackCaptchaCheck" type="checkbox" class="w-4 h-4 accent-blue-600" />
-              <span>Je ne suis pas un robot</span>
-            </label>
-          </div>
           <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold cursor-pointer">Créer mon compte</button>
         </form>
       </div>
@@ -491,7 +484,7 @@
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-100 space-y-4">
       <div class="text-center">
         <h3 class="text-base font-extrabold text-slate-900">Supprimer cette annonce ?</h3>
-        <p class="text-xs text-slate-500 mt-1">Action définitive.</p>
+        <p class="text-xs text-slate-500 mt-1">Cette action est définitive.</p>
       </div>
       <div class="flex gap-2.5">
         <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Annuler</button>
@@ -537,7 +530,7 @@
     const STORAGE_POSTS = 'repar_ensemble_posts_v2';
     const STORAGE_USERS = 'repar_ensemble_users_v1';
     const STORAGE_CURRENT_USER = 'repar_ensemble_current_user_v1';
-    const STORAGE_VOTES = 'repar_ensemble_votes_v1';
+    const STORAGE_PROFILES = 'repar_ensemble_profiles_v1';
     const STORAGE_INFO_SEEN = 'repar_ensemble_info_seen_v1';
     const STORAGE_NOTIF_INBOX = 'repar_ensemble_notif_inbox_v1';
     const STORAGE_INTERESTS = 'repar_ensemble_interests_v1';
@@ -559,7 +552,15 @@
         image: 'https://placehold.co/600x600/dbeafe/1e40af?text=Machine+a+cafe',
         imageFit: 'cover',
         imagePosY: 50,
-        replies: []
+        replies: [
+          {
+            id: 'r1',
+            author: 'Julie R.',
+            authorEmail: 'julie@demo.fr',
+            text: "Commence par vérifier le fusible thermique et la continuité de la chaudière au multimètre (appareil débranché).",
+            createdAt: '28 déc. 2026 à 21:02'
+          }
+        ]
       }
     ];
 
@@ -618,9 +619,10 @@
     let posts = safeLoadJSON(STORAGE_POSTS, DEFAULT_POSTS);
     let users = safeLoadJSON(STORAGE_USERS, []);
     let currentUser = safeLoadJSON(STORAGE_CURRENT_USER, null);
-    let userVotes = safeLoadJSON(STORAGE_VOTES, []);
+    let localProfilesMap = safeLoadJSON(STORAGE_PROFILES, {});
     let notifInbox = safeLoadJSON(STORAGE_NOTIF_INBOX, []);
     let userInterestsMap = safeLoadJSON(STORAGE_INTERESTS, {});
+
     let authMode = 'register';
     let activeTab = 'help';
     let activeCategory = 'Toutes';
@@ -628,6 +630,8 @@
     let sortOrder = 'newest';
     let searchQuery = '';
     let selectedPostId = null;
+    let editingPostId = null;
+    let pendingDeletePostId = null;
     let newPostImageData = 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
     let newPostImageFit = 'cover';
     let newPostImagePosY = 50;
@@ -638,6 +642,7 @@
 
     function savePosts() { try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts)); } catch {} }
     function saveUsers() { try { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); } catch {} }
+    function saveLocalProfilesMap() { try { localStorage.setItem(STORAGE_PROFILES, JSON.stringify(localProfilesMap)); } catch {} }
     function saveCurrentUser() {
       try {
         if (currentUser) localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser));
@@ -933,7 +938,7 @@
       else maybePromptNotificationsAfterLogin();
     }
 
-    // Pseudo unique après connexion (avec repli local sur 401/403/404)
+    // Pseudo unique après connexion (sauvegarde Supabase + cache local persistant)
     const usernameModal = document.getElementById('usernameModal');
     const usernameForm = document.getElementById('usernameForm');
     const usernameInput = document.getElementById('usernameInput');
@@ -943,12 +948,17 @@
     function isUsernameTakenLocally(username, email) {
       const target = username.toLowerCase();
       const lowerEmail = (email || '').toLowerCase();
-      return users.some(u => (u.email || '').toLowerCase() !== lowerEmail && (u.name || '').toLowerCase() === target);
+      const takenInUsers = users.some(u => (u.email || '').toLowerCase() !== lowerEmail && (u.name || '').toLowerCase() === target);
+      const takenInProfiles = Object.entries(localProfilesMap).some(
+        ([mail, uname]) => mail.toLowerCase() !== lowerEmail && String(uname || '').toLowerCase() === target
+      );
+      return takenInUsers || takenInProfiles;
     }
 
     async function checkAndApplyExistingUsername(email) {
       if (!email) return false;
       const lowerEmail = email.toLowerCase();
+
       if (supabaseClient) {
         try {
           const { data, error } = await supabaseClient
@@ -957,12 +967,21 @@
             .eq('email', lowerEmail)
             .limit(1);
           if (!error && data?.[0]?.username) {
+            localProfilesMap[lowerEmail] = data[0].username;
+            saveLocalProfilesMap();
             currentUser.name = data[0].username;
             saveCurrentUser();
             updateAuthUI();
             return true;
           }
         } catch {}
+      }
+
+      if (localProfilesMap[lowerEmail]) {
+        currentUser.name = localProfilesMap[lowerEmail];
+        saveCurrentUser();
+        updateAuthUI();
+        return true;
       }
       return false;
     }
@@ -1032,7 +1051,7 @@
               return;
             }
             supabaseOk = false;
-            showToast('Pseudo enregistré en local (vérification Supabase indisponible).', 'info');
+            showToast('Pseudo sauvegardé en local (Supabase indisponible).', 'info');
           }
 
           if (supabaseOk) {
@@ -1062,10 +1081,13 @@
                 usernameError.classList.remove('hidden');
                 return;
               }
-              showToast('Pseudo enregistré en local (vérification Supabase indisponible).', 'info');
+              showToast('Pseudo sauvegardé en local (Supabase indisponible).', 'info');
             }
           }
         }
+
+        localProfilesMap[lowerEmail] = chosen;
+        saveLocalProfilesMap();
 
         const localIdx = users.findIndex(u => (u.email || '').toLowerCase() === lowerEmail);
         if (localIdx !== -1) {
@@ -1089,7 +1111,7 @@
       }
     });
 
-    // Auth & Profil
+    // Auth & Profil (avec date de création restaurée)
     const authModal = document.getElementById('authModal');
     function decodeJwtPayload(token) {
       const base64Url = token.split('.')[1];
@@ -1111,7 +1133,12 @@
           users.push({ name: fallbackName || 'Membre', email, password: '', provider: 'google', createdAt });
           saveUsers();
         }
-        currentUser = { name: existing?.name || fallbackName || 'Membre', email, provider: 'google', createdAt };
+        currentUser = {
+          name: localProfilesMap[email] || existing?.name || fallbackName || 'Membre',
+          email,
+          provider: 'google',
+          createdAt
+        };
         saveCurrentUser();
         updateAuthUI();
         authModal.classList.add('hidden');
@@ -1145,10 +1172,69 @@
       });
     }
 
+    function openProfileModal() {
+      if (!currentUser) return;
+      const myPostsCount = posts.filter(p => (p.authorEmail || '').toLowerCase() === currentUser.email.toLowerCase()).length;
+      const myInterests = userInterestsMap[currentUser.email] || [];
+      const createdLabel = currentUser.createdAt || formatDateTime();
+      document.getElementById('profileModalBody').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-lg font-extrabold flex items-center justify-center shrink-0">
+              ${escapeHtml(currentUser.name.slice(0, 2).toUpperCase())}
+            </div>
+            <div class="min-w-0">
+              <div class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(currentUser.name)}</div>
+              <div class="text-xs text-slate-500 truncate">${escapeHtml(currentUser.email)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="text-lg font-extrabold text-slate-900">${myPostsCount}</div>
+              <div class="text-[11px] text-slate-500 font-medium">Annonce(s)</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-800 leading-tight">${escapeHtml(createdLabel)}</div>
+              <div class="text-[11px] text-slate-500 font-medium mt-0.5">Membre depuis</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Centres d'intérêt</span>
+              <button type="button" id="editInterestsBtn" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">Modifier</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${myInterests.length
+                ? myInterests.map(i => `<span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-bold">${escapeHtml(i)}</span>`).join('')
+                : '<span class="text-xs text-slate-400">Aucun domaine sélectionné</span>'}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex justify-end">
+            <button type="button" id="changeUsernameFromProfileBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              Changer de pseudo
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('editInterestsBtn')?.addEventListener('click', () => {
+        document.getElementById('profileModal').classList.add('hidden');
+        openInterestsModal();
+      });
+      document.getElementById('changeUsernameFromProfileBtn')?.addEventListener('click', () => {
+        document.getElementById('profileModal').classList.add('hidden');
+        openUsernameModal(currentUser.name);
+      });
+      document.getElementById('profileModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
     function updateAuthUI() {
       const area = document.getElementById('authArea');
       if (currentUser) {
-        const initials = currentUser.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        const initials = (currentUser.name || 'U').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
         area.innerHTML = `
           <div class="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-2xl bg-white/90 border border-slate-200">
             <button id="openProfileBtn" type="button" class="flex items-center gap-2 text-left cursor-pointer">
@@ -1158,16 +1244,7 @@
             <button id="logoutBtn" type="button" class="px-2 py-1 rounded-xl text-[11px] font-bold text-slate-500 hover:text-rose-600 cursor-pointer">Sortir</button>
           </div>
         `;
-        document.getElementById('openProfileBtn').addEventListener('click', () => {
-          const myInterests = userInterestsMap[currentUser.email] || [];
-          document.getElementById('profileModalBody').innerHTML = `
-            <div class="text-sm font-extrabold text-slate-900">${escapeHtml(currentUser.name)}</div>
-            <div class="text-xs text-slate-500">${escapeHtml(currentUser.email)}</div>
-            <div class="flex flex-wrap gap-1.5 pt-2">${myInterests.map(i => `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-xs font-bold">${escapeHtml(i)}</span>`).join('') || '<span class="text-xs text-slate-400">Aucun domaine</span>'}</div>
-          `;
-          document.getElementById('profileModal').classList.remove('hidden');
-          syncBodyScrollLock();
-        });
+        document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
         document.getElementById('logoutBtn').addEventListener('click', () => {
           currentUser = null;
           saveCurrentUser();
@@ -1186,8 +1263,18 @@
 
     document.getElementById('closeAuthModal').addEventListener('click', () => { authModal.classList.add('hidden'); syncBodyScrollLock(); });
     document.getElementById('closeProfileModal').addEventListener('click', () => { document.getElementById('profileModal').classList.add('hidden'); syncBodyScrollLock(); });
-    document.getElementById('authTabRegister').addEventListener('click', () => { authMode = 'register'; document.getElementById('authNameWrap').classList.remove('hidden'); });
-    document.getElementById('authTabLogin').addEventListener('click', () => { authMode = 'login'; document.getElementById('authNameWrap').classList.add('hidden'); });
+    document.getElementById('authTabRegister').addEventListener('click', () => {
+      authMode = 'register';
+      document.getElementById('authModalTitle').textContent = 'Créer un compte';
+      document.getElementById('authSubmitBtn').textContent = 'Créer mon compte';
+      document.getElementById('authNameWrap').classList.remove('hidden');
+    });
+    document.getElementById('authTabLogin').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('authModalTitle').textContent = 'Connexion';
+      document.getElementById('authSubmitBtn').textContent = 'Se connecter';
+      document.getElementById('authNameWrap').classList.add('hidden');
+    });
 
     document.getElementById('authForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -1203,9 +1290,10 @@
           err.classList.remove('hidden');
           return;
         }
-        users.push({ name: desiredName || '', email, password, createdAt: formatDateTime() });
+        const createdAt = formatDateTime();
+        users.push({ name: desiredName || '', email, password, createdAt });
         saveUsers();
-        currentUser = { name: desiredName || email.split('@')[0], email, createdAt: formatDateTime() };
+        currentUser = { name: desiredName || email.split('@')[0], email, createdAt };
       } else {
         const found = users.find(u => u.email === email && u.password === password);
         if (!found) {
@@ -1213,7 +1301,11 @@
           err.classList.remove('hidden');
           return;
         }
-        currentUser = { name: found.name || email.split('@')[0], email: found.email, createdAt: found.createdAt };
+        currentUser = {
+          name: localProfilesMap[email] || found.name || email.split('@')[0],
+          email: found.email,
+          createdAt: found.createdAt || formatDateTime()
+        };
       }
       saveCurrentUser();
       updateAuthUI();
@@ -1223,7 +1315,7 @@
       await ensureUniqueUsernameAfterLogin(desiredName);
     });
 
-    // Fil & Détail
+    // Fil & Détail (complet : statut, modification, suppression, réponses)
     function updateStats() {
       const resolved = posts.filter(p => p.status === 'Résolu').length;
       document.getElementById('resolvedCountDesktop').textContent = resolved;
@@ -1251,20 +1343,24 @@
         const matchTab = q ? true : (activeTab === 'resolved' ? p.status === 'Résolu' : p.status !== 'Résolu');
         const matchCat = activeCategory === 'Toutes' || p.category === activeCategory;
         const matchStatus = activeStatus === 'Tous' || p.status === activeStatus;
-        const matchQ = !q || p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q);
         return matchTab && matchCat && matchStatus && matchQ;
       });
       if (sortOrder === 'oldest') filtered.reverse();
       document.getElementById('emptyState').classList.toggle('hidden', filtered.length > 0);
       grid.innerHTML = filtered.map(post => `
-        <article data-id="${escapeHtml(post.id)}" class="post-card glass-card border border-white rounded-2xl overflow-hidden soft-shadow card-hover cursor-pointer">
+        <article data-id="${escapeHtml(post.id)}" class="post-card glass-card border border-white rounded-2xl overflow-hidden soft-shadow card-hover cursor-pointer flex flex-col">
           <div class="aspect-square w-full bg-slate-100">
             <img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-full h-full ${post.imageFit === 'contain' ? 'object-contain' : 'object-cover'}" style="object-position: 50% ${post.imagePosY ?? 50}%;" />
           </div>
-          <div class="p-3 space-y-1">
+          <div class="p-3 space-y-1 flex-1 flex flex-col">
             <div class="text-[10px] font-bold text-blue-600">${escapeHtml(post.category)} · ${escapeHtml(post.status)}</div>
             <h3 class="text-sm font-extrabold text-slate-900 line-clamp-2">${escapeHtml(post.title)}</h3>
-            <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(post.description)}</p>
+            <p class="text-[11px] text-slate-500 line-clamp-2 flex-1">${escapeHtml(post.description)}</p>
+            <div class="pt-2 flex items-center justify-between text-[10px] text-slate-400">
+              <span class="truncate">${escapeHtml(post.author)}</span>
+              <span>${(post.replies || []).length} rép.</span>
+            </div>
           </div>
         </article>
       `).join('');
@@ -1276,25 +1372,150 @@
       }));
     }
 
+    function openPostModal(postToEdit = null) {
+      if (!currentUser) { authModal.classList.remove('hidden'); syncBodyScrollLock(); initGoogleSignIn(); return; }
+      editingPostId = postToEdit ? postToEdit.id : null;
+      document.getElementById('newPostModalTitle').textContent = postToEdit ? "Modifier l'annonce" : 'Poster une panne';
+      document.getElementById('newPostSubmitBtn').textContent = postToEdit ? 'Enregistrer' : "Publier l'annonce";
+      document.getElementById('postTitle').value = postToEdit ? postToEdit.title : '';
+      document.getElementById('postCategory').value = postToEdit ? postToEdit.category : 'Électroménager';
+      document.getElementById('postBrand').value = postToEdit ? (postToEdit.brand || '') : '';
+      document.getElementById('postDescription').value = postToEdit ? postToEdit.description : '';
+      newPostImageData = postToEdit ? postToEdit.image : 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
+      newPostImageFit = postToEdit ? (postToEdit.imageFit || 'cover') : 'cover';
+      newPostImagePosY = postToEdit ? (postToEdit.imagePosY ?? 50) : 50;
+      const preview = document.getElementById('postImagePreview');
+      preview.src = newPostImageData;
+      preview.className = `w-full h-full ${newPostImageFit === 'contain' ? 'object-contain' : 'object-cover'}`;
+      preview.style.objectPosition = `50% ${newPostImagePosY}%`;
+      document.getElementById('cropYSlider').value = String(newPostImagePosY);
+      document.getElementById('cropYValue').textContent = `${newPostImagePosY}%`;
+      newPostModal.classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
     function renderDetail(postId) {
       const post = posts.find(p => p.id === postId);
       if (!post) return;
+      const isOwner = currentUser && (currentUser.email || '').toLowerCase() === (post.authorEmail || '').toLowerCase();
+      const replies = Array.isArray(post.replies) ? post.replies : [];
+
       document.getElementById('detailContent').innerHTML = `
+        <div class="glass-card border border-white rounded-3xl overflow-hidden soft-shadow">
+          <div class="grid grid-cols-1 md:grid-cols-12">
+            <div class="md:col-span-5 bg-slate-100 aspect-square md:aspect-auto md:min-h-[320px]">
+              <img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-full h-full ${post.imageFit === 'contain' ? 'object-contain' : 'object-cover'}" style="object-position: 50% ${post.imagePosY ?? 50}%;" />
+            </div>
+            <div class="md:col-span-7 p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">${escapeHtml(post.category)} · ${escapeHtml(post.status)}</span>
+                ${isOwner ? `
+                  <div class="flex items-center gap-1.5">
+                    <select id="detailStatusSelect" class="px-2.5 py-1 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                      <option value="Ouvert" ${post.status === 'Ouvert' ? 'selected' : ''}>Ouvert</option>
+                      <option value="En cours" ${post.status === 'En cours' ? 'selected' : ''}>En cours</option>
+                      <option value="Résolu" ${post.status === 'Résolu' ? 'selected' : ''}>Résolu</option>
+                    </select>
+                    <button type="button" id="editPostBtn" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Modifier</button>
+                    <button type="button" id="deletePostBtn" class="px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Supprimer</button>
+                  </div>
+                ` : ''}
+              </div>
+              <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(post.title)}</h1>
+              ${post.brand ? `<div class="text-xs font-semibold text-slate-500">Modèle : ${escapeHtml(post.brand)}</div>` : ''}
+              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(post.description)}</p>
+              <div class="text-xs text-slate-500 pt-2 border-t border-slate-100">
+                Par <strong>${escapeHtml(post.author)}</strong> · ${escapeHtml(post.createdAt)}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="glass-card border border-white rounded-3xl p-6 soft-shadow space-y-4">
-          <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(post.title)}</h1>
-          <p class="text-sm text-slate-700">${escapeHtml(post.description)}</p>
-          <div class="text-xs text-slate-500">Par <strong>${escapeHtml(post.author)}</strong> · ${escapeHtml(post.createdAt)}</div>
+          <h2 class="text-base font-extrabold text-slate-900">Réponses (${replies.length})</h2>
+          <div class="space-y-3">
+            ${replies.length ? replies.map(r => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <strong class="text-slate-900">${escapeHtml(r.author)}</strong>
+                  <span class="text-slate-400">${escapeHtml(r.createdAt)}</span>
+                </div>
+                <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(r.text)}</p>
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400">Aucune réponse pour le moment. Sois le premier à aider !</p>'}
+          </div>
+          <form id="replyForm" class="space-y-2.5 pt-2 border-t border-slate-100">
+            <textarea id="replyInput" rows="2" required placeholder="Propose une piste ou une étape de diagnostic..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl resize-none"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold cursor-pointer">Envoyer</button>
+            </div>
+          </form>
         </div>
       `;
+
+      document.getElementById('detailStatusSelect')?.addEventListener('change', e => {
+        post.status = e.target.value;
+        savePosts();
+        updateStats();
+        renderFilters();
+        renderPosts();
+        renderDetail(post.id);
+        showToast(`Statut : ${post.status}`, 'success');
+      });
+
+      document.getElementById('editPostBtn')?.addEventListener('click', () => openPostModal(post));
+
+      document.getElementById('deletePostBtn')?.addEventListener('click', () => {
+        pendingDeletePostId = post.id;
+        document.getElementById('deleteConfirmModal').classList.remove('hidden');
+        syncBodyScrollLock();
+      });
+
+      document.getElementById('replyForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!currentUser) { authModal.classList.remove('hidden'); syncBodyScrollLock(); initGoogleSignIn(); return; }
+        const text = document.getElementById('replyInput').value.trim();
+        if (!text) return;
+        post.replies = post.replies || [];
+        post.replies.push({
+          id: 'r' + Date.now(),
+          author: currentUser.name,
+          authorEmail: currentUser.email,
+          text,
+          createdAt: formatDateTime()
+        });
+        savePosts();
+        if ((post.authorEmail || '').toLowerCase() !== currentUser.email.toLowerCase()) {
+          sendLocalNotification(`Nouvelle réponse de ${currentUser.name}`, text.slice(0, 80), post.id);
+        }
+        renderDetail(post.id);
+        renderPosts();
+        showToast('Réponse ajoutée !', 'success');
+      });
     }
 
-    // Poster une panne
-    const newPostModal = document.getElementById('newPostModal');
-    document.getElementById('openNewPostBtn').addEventListener('click', () => {
-      if (!currentUser) { authModal.classList.remove('hidden'); syncBodyScrollLock(); initGoogleSignIn(); return; }
-      newPostModal.classList.remove('hidden');
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+      pendingDeletePostId = null;
+      document.getElementById('deleteConfirmModal').classList.add('hidden');
       syncBodyScrollLock();
     });
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      if (!pendingDeletePostId) return;
+      posts = posts.filter(p => p.id !== pendingDeletePostId);
+      pendingDeletePostId = null;
+      savePosts();
+      document.getElementById('deleteConfirmModal').classList.add('hidden');
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+      syncBodyScrollLock();
+      updateStats();
+      renderPosts();
+      showToast('Annonce supprimée.', 'info');
+    });
+
+    // Poster / Modifier une panne
+    const newPostModal = document.getElementById('newPostModal');
+    document.getElementById('openNewPostBtn').addEventListener('click', () => openPostModal(null));
     document.getElementById('closeNewPostModal').addEventListener('click', () => { newPostModal.classList.add('hidden'); syncBodyScrollLock(); });
     document.getElementById('cancelNewPostBtn').addEventListener('click', () => { newPostModal.classList.add('hidden'); syncBodyScrollLock(); });
     document.getElementById('postImageInput').addEventListener('change', e => {
@@ -1313,27 +1534,46 @@
     });
     document.getElementById('newPostForm').addEventListener('submit', e => {
       e.preventDefault();
-      posts.unshift({
-        id: 'p' + Date.now(),
-        title: document.getElementById('postTitle').value.trim(),
-        category: document.getElementById('postCategory').value,
-        brand: document.getElementById('postBrand').value.trim(),
-        description: document.getElementById('postDescription').value.trim(),
-        author: currentUser.name,
-        authorEmail: currentUser.email,
-        createdAt: formatDateTime(),
-        status: 'Ouvert',
-        image: newPostImageData,
-        imageFit: newPostImageFit,
-        imagePosY: newPostImagePosY,
-        replies: []
-      });
+      if (editingPostId) {
+        const idx = posts.findIndex(p => p.id === editingPostId);
+        if (idx !== -1) {
+          posts[idx] = {
+            ...posts[idx],
+            title: document.getElementById('postTitle').value.trim(),
+            category: document.getElementById('postCategory').value,
+            brand: document.getElementById('postBrand').value.trim(),
+            description: document.getElementById('postDescription').value.trim(),
+            image: newPostImageData,
+            imageFit: newPostImageFit,
+            imagePosY: newPostImagePosY
+          };
+        }
+        showToast('Annonce modifiée !', 'success');
+      } else {
+        posts.unshift({
+          id: 'p' + Date.now(),
+          title: document.getElementById('postTitle').value.trim(),
+          category: document.getElementById('postCategory').value,
+          brand: document.getElementById('postBrand').value.trim(),
+          description: document.getElementById('postDescription').value.trim(),
+          author: currentUser.name,
+          authorEmail: currentUser.email,
+          createdAt: formatDateTime(),
+          status: 'Ouvert',
+          image: newPostImageData,
+          imageFit: newPostImageFit,
+          imagePosY: newPostImagePosY,
+          replies: []
+        });
+        showToast('Annonce publiée !', 'success');
+      }
       savePosts();
       newPostModal.classList.add('hidden');
       syncBodyScrollLock();
       updateStats();
       renderPosts();
-      showToast('Annonce publiée !', 'success');
+      if (editingPostId && selectedPostId === editingPostId) renderDetail(selectedPostId);
+      editingPostId = null;
     });
 
     // Navigation & Info
