@@ -262,6 +262,40 @@
     </section>
   </main>
 
+  <!-- MODALE : CHOIX DU PSEUDO UNIQUE -->
+  <div id="usernameModal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm border border-slate-100 overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 border-b border-slate-100">
+        <h2 class="text-lg font-extrabold text-slate-900">Choisis ton pseudo</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Il doit être unique sur Répar'Ensemble.</p>
+      </div>
+      <form id="usernameForm" class="p-6 space-y-4">
+        <div>
+          <label for="usernameInput" class="block text-xs font-bold text-slate-700 mb-1.5">Ton pseudo *</label>
+          <input
+            id="usernameInput"
+            type="text"
+            required
+            minlength="3"
+            maxlength="20"
+            pattern="^[a-zA-Z0-9_.-]+$"
+            placeholder="Ex: Bricolo_34"
+            class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">3 à 20 caractères (lettres, chiffres, _ - .).</p>
+        </div>
+        <div id="usernameError" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+        <button
+          type="submit"
+          id="saveUsernameBtn"
+          class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+        >
+          Valider mon pseudo
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODALE : BOÎTE DE NOTIFICATIONS -->
   <div id="notifInboxModal" class="hidden fixed inset-0 z-[72] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[85dvh] flex flex-col border border-slate-100 overflow-hidden animate-fade-in my-auto">
@@ -429,7 +463,7 @@
         <form id="authForm" class="space-y-3.5">
           <input id="authWebsite" type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" />
           <div id="authNameWrap">
-            <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo</label>
+            <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo souhaité</label>
             <input id="authName" type="text" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
           </div>
           <div>
@@ -500,7 +534,6 @@
     const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_s85ra5I4QYfOBAdYr7EmDA_4u3OXidO';
     const GOOGLE_CLIENT_ID = '731806392243-kmklpfn7vtsa5iarh199tgvpl6hr8vh3.apps.googleusercontent.com';
-    const TURNSTILE_SITE_KEY = 'YOUR_TURNSTILE_SITE_KEY';
 
     const STORAGE_POSTS = 'repar_ensemble_posts_v2';
     const STORAGE_USERS = 'repar_ensemble_users_v1';
@@ -596,14 +629,13 @@
     let sortOrder = 'newest';
     let searchQuery = '';
     let selectedPostId = null;
-    let editingPostId = null;
-    let pendingDeletePostId = null;
     let newPostImageData = 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
     let newPostImageFit = 'cover';
     let newPostImagePosY = 50;
     let swRegistration = null;
     let deferredInstallPrompt = null;
     let selectedInterests = new Set();
+    let googleInitialized = false;
 
     function savePosts() { try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts)); } catch {} }
     function saveUsers() { try { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); } catch {} }
@@ -613,14 +645,13 @@
         else localStorage.removeItem(STORAGE_CURRENT_USER);
       } catch {}
     }
-    function saveUserVotes() { try { localStorage.setItem(STORAGE_VOTES, JSON.stringify(userVotes)); } catch {} }
     function saveNotifInbox() { try { localStorage.setItem(STORAGE_NOTIF_INBOX, JSON.stringify(notifInbox.slice(0, 50))); } catch {} }
     function saveUserInterestsMap() { try { localStorage.setItem(STORAGE_INTERESTS, JSON.stringify(userInterestsMap)); } catch {} }
 
     function syncBodyScrollLock() {
       const anyOpen = [
         'newPostModal', 'authModal', 'deleteConfirmModal', 'profileModal',
-        'infoModal', 'installGuideModal', 'notifInboxModal', 'interestsModal'
+        'infoModal', 'installGuideModal', 'notifInboxModal', 'interestsModal', 'usernameModal'
       ].some(id => !document.getElementById(id)?.classList.contains('hidden'));
       document.body.classList.toggle('overflow-hidden', anyOpen);
     }
@@ -903,8 +934,190 @@
       else maybePromptNotificationsAfterLogin();
     }
 
+    // Pseudo unique après connexion
+    const usernameModal = document.getElementById('usernameModal');
+    const usernameForm = document.getElementById('usernameForm');
+    const usernameInput = document.getElementById('usernameInput');
+    const usernameError = document.getElementById('usernameError');
+    const saveUsernameBtn = document.getElementById('saveUsernameBtn');
+
+    function isUsernameTakenLocally(username, email) {
+      const target = username.toLowerCase();
+      const lowerEmail = (email || '').toLowerCase();
+      return users.some(u => (u.email || '').toLowerCase() !== lowerEmail && (u.name || '').toLowerCase() === target);
+    }
+
+    async function checkAndApplyExistingUsername(email) {
+      if (!email) return false;
+      const lowerEmail = email.toLowerCase();
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('profiles')
+            .select('username')
+            .eq('email', lowerEmail)
+            .maybeSingle();
+          if (!error && data?.username) {
+            currentUser.name = data.username;
+            saveCurrentUser();
+            updateAuthUI();
+            return true;
+          }
+        } catch {}
+      }
+      return false;
+    }
+
+    function openUsernameModal(prefill = '') {
+      usernameError.classList.add('hidden');
+      usernameInput.value = prefill;
+      usernameModal.classList.remove('hidden');
+      syncBodyScrollLock();
+      setTimeout(() => usernameInput.focus(), 80);
+    }
+
+    async function ensureUniqueUsernameAfterLogin(prefill = '') {
+      if (!currentUser?.email) {
+        handlePostLoginFlow();
+        return;
+      }
+      const hasProfile = await checkAndApplyExistingUsername(currentUser.email);
+      if (hasProfile) {
+        handlePostLoginFlow();
+      } else {
+        openUsernameModal(prefill);
+      }
+    }
+
+    usernameForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      usernameError.classList.add('hidden');
+      const chosen = usernameInput.value.trim();
+
+      if (chosen.length < 3 || chosen.length > 20 || !/^[a-zA-Z0-9_.-]+$/.test(chosen)) {
+        usernameError.textContent = 'Utilise 3 à 20 caractères (lettres, chiffres, _ - .).';
+        usernameError.classList.remove('hidden');
+        return;
+      }
+
+      saveUsernameBtn.disabled = true;
+      saveUsernameBtn.textContent = 'Vérification...';
+
+      try {
+        const lowerEmail = currentUser.email.toLowerCase();
+
+        if (isUsernameTakenLocally(chosen, lowerEmail)) {
+          usernameError.textContent = 'Ce pseudo est déjà pris. Choisis-en un autre.';
+          usernameError.classList.remove('hidden');
+          return;
+        }
+
+        if (supabaseClient) {
+          const { data: existing, error: checkError } = await supabaseClient
+            .from('profiles')
+            .select('email, username')
+            .ilike('username', chosen)
+            .maybeSingle();
+
+          if (checkError) throw checkError;
+
+          if (existing && (existing.email || '').toLowerCase() !== lowerEmail) {
+            usernameError.textContent = 'Ce pseudo est déjà pris. Choisis-en un autre.';
+            usernameError.classList.remove('hidden');
+            return;
+          }
+
+          const { error: upsertError } = await supabaseClient
+            .from('profiles')
+            .upsert({ email: lowerEmail, username: chosen }, { onConflict: 'email' });
+
+          if (upsertError) {
+            usernameError.textContent = upsertError.code === '23505'
+              ? 'Ce pseudo vient d’être pris par quelqu’un d’autre.'
+              : "Impossible d'enregistrer ce pseudo pour le moment.";
+            usernameError.classList.remove('hidden');
+            return;
+          }
+        }
+
+        const localIdx = users.findIndex(u => (u.email || '').toLowerCase() === lowerEmail);
+        if (localIdx !== -1) {
+          users[localIdx].name = chosen;
+          saveUsers();
+        }
+        currentUser.name = chosen;
+        saveCurrentUser();
+        updateAuthUI();
+
+        usernameModal.classList.add('hidden');
+        syncBodyScrollLock();
+        showToast(`Pseudo validé : ${chosen} !`, 'success');
+        handlePostLoginFlow();
+      } catch {
+        usernameError.textContent = 'Erreur réseau lors de la vérification du pseudo.';
+        usernameError.classList.remove('hidden');
+      } finally {
+        saveUsernameBtn.disabled = false;
+        saveUsernameBtn.textContent = 'Valider mon pseudo';
+      }
+    });
+
     // Auth & Profil
     const authModal = document.getElementById('authModal');
+    function decodeJwtPayload(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
+      );
+      return JSON.parse(jsonPayload);
+    }
+
+    async function handleGoogleCredential(response) {
+      try {
+        const payload = decodeJwtPayload(response.credential);
+        const email = (payload.email || '').toLowerCase();
+        const fallbackName = (payload.name || email.split('@')[0] || '').replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 20);
+        const existing = users.find(u => (u.email || '').toLowerCase() === email);
+        const createdAt = existing?.createdAt || formatDateTime();
+        if (!existing) {
+          users.push({ name: fallbackName || 'Membre', email, password: '', provider: 'google', createdAt });
+          saveUsers();
+        }
+        currentUser = { name: existing?.name || fallbackName || 'Membre', email, provider: 'google', createdAt };
+        saveCurrentUser();
+        updateAuthUI();
+        authModal.classList.add('hidden');
+        syncBodyScrollLock();
+        showToast('Connecté avec Google !', 'success');
+        await ensureUniqueUsernameAfterLogin(fallbackName);
+      } catch {
+        const err = document.getElementById('authError');
+        err.textContent = 'Connexion Google impossible.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function initGoogleSignIn() {
+      const container = document.getElementById('googleBtnContainer');
+      if (!GOOGLE_CLIENT_ID || !window.google?.accounts?.id) return;
+      if (!googleInitialized) {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential
+        });
+        googleInitialized = true;
+      }
+      container.innerHTML = '';
+      window.google.accounts.id.renderButton(container, {
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        width: 300
+      });
+    }
+
     function updateAuthUI() {
       const area = document.getElementById('authArea');
       if (currentUser) {
@@ -936,7 +1149,11 @@
         });
       } else {
         area.innerHTML = `<button id="openAuthBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm font-bold cursor-pointer">Connexion</button>`;
-        document.getElementById('openAuthBtn').addEventListener('click', () => { authModal.classList.remove('hidden'); syncBodyScrollLock(); });
+        document.getElementById('openAuthBtn').addEventListener('click', () => {
+          authModal.classList.remove('hidden');
+          syncBodyScrollLock();
+          initGoogleSignIn();
+        });
       }
     }
 
@@ -945,31 +1162,38 @@
     document.getElementById('authTabRegister').addEventListener('click', () => { authMode = 'register'; document.getElementById('authNameWrap').classList.remove('hidden'); });
     document.getElementById('authTabLogin').addEventListener('click', () => { authMode = 'login'; document.getElementById('authNameWrap').classList.add('hidden'); });
 
-    document.getElementById('authForm').addEventListener('submit', e => {
+    document.getElementById('authForm').addEventListener('submit', async e => {
       e.preventDefault();
       const email = document.getElementById('authEmail').value.trim().toLowerCase();
       const password = document.getElementById('authPassword').value;
-      const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+      const desiredName = document.getElementById('authName').value.trim();
+      const err = document.getElementById('authError');
+      err.classList.add('hidden');
+
       if (authMode === 'register') {
-        users.push({ name, email, password, createdAt: formatDateTime() });
+        if (desiredName && isUsernameTakenLocally(desiredName, email)) {
+          err.textContent = 'Ce pseudo est déjà pris.';
+          err.classList.remove('hidden');
+          return;
+        }
+        users.push({ name: desiredName || '', email, password, createdAt: formatDateTime() });
         saveUsers();
-        currentUser = { name, email, createdAt: formatDateTime() };
+        currentUser = { name: desiredName || email.split('@')[0], email, createdAt: formatDateTime() };
       } else {
         const found = users.find(u => u.email === email && u.password === password);
         if (!found) {
-          const err = document.getElementById('authError');
           err.textContent = 'Identifiants invalides.';
           err.classList.remove('hidden');
           return;
         }
-        currentUser = { name: found.name, email: found.email, createdAt: found.createdAt };
+        currentUser = { name: found.name || email.split('@')[0], email: found.email, createdAt: found.createdAt };
       }
       saveCurrentUser();
       updateAuthUI();
       authModal.classList.add('hidden');
       syncBodyScrollLock();
-      showToast(`Connecté (${currentUser.name}) !`, 'success');
-      handlePostLoginFlow();
+      showToast('Connecté !', 'success');
+      await ensureUniqueUsernameAfterLogin(desiredName);
     });
 
     // Fil & Détail
@@ -1040,7 +1264,7 @@
     // Poster une panne
     const newPostModal = document.getElementById('newPostModal');
     document.getElementById('openNewPostBtn').addEventListener('click', () => {
-      if (!currentUser) { authModal.classList.remove('hidden'); syncBodyScrollLock(); return; }
+      if (!currentUser) { authModal.classList.remove('hidden'); syncBodyScrollLock(); initGoogleSignIn(); return; }
       newPostModal.classList.remove('hidden');
       syncBodyScrollLock();
     });
