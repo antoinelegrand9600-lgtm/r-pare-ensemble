@@ -71,9 +71,7 @@
   <!-- En-tête principal -->
   <header class="sticky top-0 z-40 glass-card border-b border-white/80 soft-shadow pt-[env(safe-area-inset-top)]">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-      <!-- Ligne 1 mobile : Logo à gauche + Boutons alignés à droite -->
       <div class="flex items-center justify-between gap-2 w-full sm:w-auto sm:contents">
-        <!-- Logo -->
         <button id="logoBtn" type="button" class="flex items-center gap-1.5 sm:gap-2 text-left shrink-0 cursor-pointer min-h-[40px] sm:order-1">
           <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -86,15 +84,12 @@
           </div>
         </button>
 
-        <!-- Actions droite (alignées sur la même ligne que le logo) -->
         <div class="flex items-center gap-1 sm:gap-2 shrink-0 sm:order-3">
-          <!-- Compteur résolu desktop -->
           <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="resolvedCountDesktop">0</span> résolues
           </div>
 
-          <!-- Bouton Notifications (PWA) -->
           <button
             id="enableNotifBtn"
             type="button"
@@ -108,7 +103,6 @@
             <span id="notifStatusDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
           </button>
 
-          <!-- Bouton Info / Préventions -->
           <button
             id="openInfoBtn"
             type="button"
@@ -121,10 +115,8 @@
             <span class="hidden sm:inline">Info</span>
           </button>
 
-          <!-- Bouton Auth / Profil -->
           <div id="authArea" class="shrink-0 flex items-center h-[38px] sm:h-[42px]"></div>
 
-          <!-- Bouton Poster une panne -->
           <button
             id="openNewPostBtn"
             type="button"
@@ -139,7 +131,6 @@
         </div>
       </div>
 
-      <!-- Ligne 2 mobile / centre desktop : Barre de recherche -->
       <div class="w-full sm:flex-1 sm:max-w-md relative sm:order-2">
         <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
@@ -159,8 +150,6 @@
 
     <!-- VUE 1 : FIL D'ANNONCES -->
     <section id="feedView" class="space-y-6 animate-fade-in">
-
-      <!-- Bannière d'accueil claire / bleue -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white p-6 sm:p-8 soft-shadow">
         <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
         <div class="absolute right-20 -bottom-12 w-40 h-40 rounded-full bg-sky-300/20 blur-2xl pointer-events-none"></div>
@@ -189,7 +178,6 @@
         </div>
       </div>
 
-      <!-- Barre d'onglets principaux : Demandes d'aide / Annonces résolues -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex p-1.5 rounded-2xl glass-card border border-white soft-shadow gap-1">
           <button
@@ -217,7 +205,6 @@
         </div>
       </div>
 
-      <!-- Barre de filtres -->
       <div class="glass-card border border-white rounded-3xl p-4 sm:p-5 soft-shadow space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="categoryFilters"></div>
@@ -238,10 +225,8 @@
         </div>
       </div>
 
-      <!-- Grille des annonces -->
       <div id="postsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
 
-      <!-- État vide -->
       <div id="emptyState" class="hidden glass-card border border-white rounded-3xl p-10 text-center soft-shadow">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -349,7 +334,6 @@
           </div>
           <textarea id="postDescription" rows="3" required placeholder="Explique ce qui se passe, les symptômes, ce que tu as déjà essayé..." class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"></textarea>
 
-          <!-- Panneau d'aide à la rédaction (questions courtes locales ou via Cloudflare Worker IA) -->
           <div id="aiHelperPanel" class="hidden rounded-2xl bg-gradient-to-br from-blue-50/90 to-indigo-50/80 border border-blue-200/80 p-3.5 space-y-3 animate-fade-in">
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -435,7 +419,6 @@
 
         <div id="authError" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
 
-        <!-- Connexion rapide avec Google / Gmail -->
         <div class="space-y-2.5">
           <div id="googleBtnContainer" class="flex justify-center"></div>
           <button
@@ -459,7 +442,6 @@
         </div>
 
         <form id="authForm" class="space-y-3.5">
-          <!-- Champ honeypot anti-bot (caché aux humains) -->
           <input id="authWebsite" type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" />
           <div id="authNameWrap">
             <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo</label>
@@ -474,10 +456,8 @@
             <input id="authPassword" type="password" required minlength="6" placeholder="6 caractères minimum" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
           </div>
 
-          <!-- Captcha Cloudflare Turnstile -->
           <div id="turnstileContainer" class="flex justify-center pt-1"></div>
 
-          <!-- Captcha visuel de secours (mode test si Turnstile n'est pas configuré) -->
           <div id="fallbackCaptchaWrap" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
               <input id="fallbackCaptchaCheck" type="checkbox" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
@@ -576,45 +556,6 @@
   </div>
 
   <script>
-
-    
-    const VAPID_PUBLIC_KEY = 'BPUsMdmT50-8YSPB7jGmA_haKIAILGx0diu_t6Vw6sIlpjJAwk5UWxVsimQbBJM_BINi_3cj8BwUmjhKQTBSoo8';
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
-
-async function subscribeToPush() {
-  if (!supabaseClient || !currentUser || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
-  try {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-    });
-    const subJson = sub.toJSON();
-    await supabaseClient.from('push_subscriptions').upsert(
-      {
-        user_email: currentUser.email.toLowerCase(),
-        endpoint: subJson.endpoint,
-        p256dh: subJson.keys.p256dh,
-        auth: subJson.keys.auth
-      },
-      { onConflict: 'endpoint' }
-    );
-  } catch (err) {
-    console.warn('Erreur abonnement push:', err);
-  }
-}
-
-    
     // =========================================================================
     // CONSTANTES & STOCKAGE LOCAL
     // =========================================================================
@@ -626,6 +567,8 @@ async function subscribeToPush() {
 
     const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_s85ra5I4QYfOBAdYr7EmDA_4u3OXidO';
+    const VAPID_PUBLIC_KEY = 'BPUsMdmT50-8YSPB7jGmA_haKIAILGx0diu_t6Vw6sIlpjJAwk5UWxVsimQbBJM_BINi_3cj8BwUmjhKQTBSoo8';
+
     let supabaseClient = null;
     try {
       if (window.supabase && window.supabase.createClient && SUPABASE_URL && SUPABASE_KEY) {
@@ -634,38 +577,52 @@ async function subscribeToPush() {
     } catch (e) {
       console.warn('Supabase init error:', e);
     }
-const authClient = typeof supabaseClient !== 'undefined'
-  ? supabaseClient
-  : (typeof sb !== 'undefined' ? sb : null);
 
-(() => {
-  const client =
-    (typeof supabaseClient !== 'undefined' && supabaseClient) ||
-    (typeof sb !== 'undefined' && sb) ||
-    (typeof supabase !== 'undefined' && supabase?.auth && supabase) ||
-    null;
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
 
-  if (!client?.auth?.onAuthStateChange) return;
-
-  client.auth.onAuthStateChange(async (event, session) => {
-    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-      if (Notification.permission === 'granted' && typeof subscribeToPush === 'function') {
-        await subscribeToPush(session.user);
+    async function subscribeToPush(authUser = null) {
+      const targetUser = authUser || currentUser;
+      if (!supabaseClient || !targetUser?.email || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+        const subJson = sub.toJSON();
+        await supabaseClient.from('push_subscriptions').upsert(
+          {
+            user_email: targetUser.email.toLowerCase(),
+            endpoint: subJson.endpoint,
+            p256dh: subJson.keys.p256dh,
+            auth: subJson.keys.auth
+          },
+          { onConflict: 'endpoint' }
+        );
+      } catch (err) {
+        console.warn('Erreur abonnement push:', err);
       }
     }
-  });
-})();
 
-if (authClient?.auth?.onAuthStateChange) {
-  authClient.auth.onAuthStateChange(async (event, session) => {
-    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-      if (Notification.permission === 'granted' && typeof subscribeToPush === 'function') {
-        await subscribeToPush(session.user);
-      }
+    if (supabaseClient?.auth?.onAuthStateChange) {
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+          if (Notification.permission === 'granted') {
+            await subscribeToPush(session.user);
+          }
+        }
+      });
     }
-  });
-}
-}
+
     function mapRowToPost(row, repliesRows) {
       const postReplies = repliesRows.filter(r => r.post_id === row.id);
       const topLevel = postReplies.filter(r => !r.parent_id).map(r => ({
@@ -778,7 +735,6 @@ if (authClient?.auth?.onAuthStateChange) {
         await supabaseClient.from('replies').delete().eq('id', replyId);
       } catch (e) {}
     }
-
 
     const CATEGORIES = ['Toutes', 'Électroménager', 'Téléphone / PC', 'Auto / Vélo', 'Bricolage', 'Autre'];
 
@@ -909,7 +865,6 @@ if (authClient?.auth?.onAuthStateChange) {
         .replace(/"/g, '&quot;');
     }
 
-    // Filtre anti-insultes (modération basique côté client)
     const BANNED_WORDS = [
       'connard', 'connasse', 'conne', 'encule', 'enculé', 'enculée',
       'salope', 'putain', 'pute', 'merde', 'fdp', 'ntm', 'batard',
@@ -940,7 +895,6 @@ if (authClient?.auth?.onAuthStateChange) {
       return `<img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-full h-full ${fitClass}" style="object-position: 50% ${posY}%;" onerror="this.src='https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet'" />`;
     }
 
-    // État applicatif
     let posts = loadPosts();
     let users = safeLoadJSON(STORAGE_USERS, []);
     let currentUser = safeLoadJSON(STORAGE_CURRENT_USER, null);
@@ -950,7 +904,7 @@ if (authClient?.auth?.onAuthStateChange) {
     let activeTab = 'help';
     let activeCategory = 'Toutes';
     let activeStatus = 'Tous';
-    let sortOrder = 'newest'; // 'newest' | 'oldest'
+    let sortOrder = 'newest';
     let searchQuery = '';
     let selectedPostId = null;
     let editingPostId = null;
@@ -959,7 +913,6 @@ if (authClient?.auth?.onAuthStateChange) {
     let newPostImageFit = 'cover';
     let newPostImagePosY = 50;
 
-    // Gestion propre du scroll arrière-plan quand une modale est ouverte
     function syncBodyScrollLock() {
       const anyOpen = ['newPostModal', 'authModal', 'deleteConfirmModal', 'profileModal', 'infoModal'].some(id => {
         const el = document.getElementById(id);
@@ -968,7 +921,6 @@ if (authClient?.auth?.onAuthStateChange) {
       document.body.classList.toggle('overflow-hidden', anyOpen);
     }
 
-    // Notifications toast
     let toastTimer = null;
     function showToast(msg, type = 'info') {
       const el = document.getElementById('toast');
@@ -1199,7 +1151,6 @@ if (authClient?.auth?.onAuthStateChange) {
           </div>
         </div>
 
-        <!-- Section réponses -->
         <div class="mt-6 glass-card border border-white rounded-3xl p-6 sm:p-8 soft-shadow space-y-5">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-extrabold text-slate-900">
@@ -1269,7 +1220,6 @@ if (authClient?.auth?.onAuthStateChange) {
                     </div>
                   </div>
 
-                  <!-- Sous-réponses -->
                   <div class="pl-4 sm:pl-6 border-l-2 border-blue-100 space-y-2 pt-1">
                     ${children.map(child => `
                       <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
@@ -1538,15 +1488,7 @@ if (authClient?.auth?.onAuthStateChange) {
     // =========================================================================
     // MODALE AUTHENTIFICATION : GOOGLE (GMAIL) + CAPTCHA CLOUDFLARE TURNSTILE
     // =========================================================================
-    // 1. Pour activer la vraie connexion Google / Gmail :
-    //    Crée un ID client OAuth 2.0 sur https://console.cloud.google.com/
-    //    (Autorise l'URL de ton site GitHub Pages dans "Origines JavaScript autorisées")
-    //    puis remplace 'YOUR_GOOGLE_CLIENT_ID' ci-dessous.
     const GOOGLE_CLIENT_ID = '731806392243-kmklpfn7vtsa5iarh199tgvpl6hr8vh3.apps.googleusercontent.com';
-
-    // 2. Pour activer le vrai captcha Cloudflare Turnstile (gratuit) :
-    //    Crée un site sur https://dash.cloudflare.com/ > Turnstile
-    //    puis remplace 'YOUR_TURNSTILE_SITE_KEY' ci-dessous.
     const TURNSTILE_SITE_KEY = 'YOUR_TURNSTILE_SITE_KEY';
 
     const authModalEl = document.getElementById('authModal');
@@ -1588,6 +1530,7 @@ if (authClient?.auth?.onAuthStateChange) {
         updateAuthUI();
         closeAuthModal();
         showToast(`Connecté avec Google (${name}) !`, 'success');
+        if (Notification.permission === 'granted') subscribeToPush(currentUser);
         if (selectedPostId) renderDetail(selectedPostId);
       } catch (err) {
         showAuthError('Impossible de valider la connexion Google. Réessaie.');
@@ -1702,11 +1645,8 @@ if (authClient?.auth?.onAuthStateChange) {
 
     authFormEl.addEventListener('submit', e => {
       e.preventDefault();
-      // 1. Vérification honeypot anti-bot
-      if (document.getElementById('authWebsite').value.trim() !== '') {
-        return;
-      }
-      // 2. Vérification Captcha (Turnstile ou case locale)
+      if (document.getElementById('authWebsite').value.trim() !== '') return;
+
       if (isTurnstileConfigured()) {
         if (!turnstileToken) {
           return showAuthError('Merci de valider le captcha « Je ne suis pas un robot ».');
@@ -1725,14 +1665,14 @@ if (authClient?.auth?.onAuthStateChange) {
         if (!name) return showAuthError('Indique ton nom ou pseudo.');
         if (users.some(u => u.email === email)) return showAuthError('Un compte existe déjà avec cet e-mail.');
         const createdAt = formatDateTime();
-        const newUser = { name, email, password, createdAt };
-        users.push(newUser);
+        users.push({ name, email, password, createdAt });
         saveUsers();
         currentUser = { name, email, createdAt };
         saveCurrentUser();
         updateAuthUI();
         closeAuthModal();
         showToast(`Bienvenue ${name} !`, 'success');
+        if (Notification.permission === 'granted') subscribeToPush(currentUser);
       } else {
         const found = users.find(u => u.email === email && u.password === password);
         if (!found) return showAuthError('E-mail ou mot de passe incorrect.');
@@ -1742,6 +1682,7 @@ if (authClient?.auth?.onAuthStateChange) {
         updateAuthUI();
         closeAuthModal();
         showToast(`Bon retour ${found.name} !`, 'success');
+        if (Notification.permission === 'granted') subscribeToPush(currentUser);
       }
       if (selectedPostId) renderDetail(selectedPostId);
     });
@@ -1815,7 +1756,6 @@ if (authClient?.auth?.onAuthStateChange) {
       syncBodyScrollLock();
     }
 
-    // Menu déroulant personnalisé Catégorie
     const categorySelectInput = document.getElementById('postCategory');
     const categorySelectBtn = document.getElementById('categorySelectBtn');
     const categorySelectLabel = document.getElementById('categorySelectLabel');
@@ -1858,11 +1798,6 @@ if (authClient?.auth?.onAuthStateChange) {
       }
     });
 
-    // =========================================================================
-    // AIDE À LA RÉDACTION D'ANNONCE (LOCAL + PRÊT POUR CLOUDFLARE WORKER IA)
-    // =========================================================================
-    // Plus tard, quand tu auras créé ton Cloudflare Worker, colle son URL ici :
-    // ex. 'https://repar-ai.ton-compte.workers.dev'
     const AI_WORKER_URL = '';
 
     const AI_LOCAL_QUESTIONS = {
@@ -1972,9 +1907,7 @@ if (authClient?.auth?.onAuthStateChange) {
       currentAiQuestions.forEach((q, idx) => {
         const input = aiQuestionsList.querySelector(`input[data-ai-q="${idx}"]`);
         const val = input ? input.value.trim() : '';
-        if (val) {
-          details.push(`- ${q} : ${val}`);
-        }
+        if (val) details.push(`- ${q} : ${val}`);
       });
 
       if (details.length === 0) {
@@ -2152,7 +2085,6 @@ if (authClient?.auth?.onAuthStateChange) {
       showToast('Annonce publiée !', 'success');
     });
 
-    // Modale Info / Préventions (lecture obligatoire 3s à l'arrivée)
     const infoModal = document.getElementById('infoModal');
     const ackInfoBtn = document.getElementById('ackInfoBtn');
     const infoCountdownText = document.getElementById('infoCountdownText');
@@ -2354,6 +2286,7 @@ if (authClient?.auth?.onAuthStateChange) {
         setNotifEnabled(nextState);
         updateNotifBtnUI();
         if (nextState) {
+          await subscribeToPush();
           sendLocalNotification("Répar'Ensemble", "Les notifications sont réactivées sur cet appareil !");
           showToast('Notifications activées !', 'success');
         } else {
@@ -2369,6 +2302,7 @@ if (authClient?.auth?.onAuthStateChange) {
       if (result === 'granted') {
         setNotifEnabled(true);
         updateNotifBtnUI();
+        await subscribeToPush();
         sendLocalNotification("Répar'Ensemble", "Super ! Tu recevras les alertes de réponse.");
         showToast('Notifications activées !', 'success');
       } else {
@@ -2386,6 +2320,9 @@ if (authClient?.auth?.onAuthStateChange) {
     renderFilters();
     renderPosts();
     loadPostsFromSupabase();
+    if (currentUser && Notification.permission === 'granted') {
+      subscribeToPush(currentUser);
+    }
     const hasSeenInfo = (() => {
       try { return localStorage.getItem(STORAGE_INFO_SEEN) === '1'; } catch { return false; }
     })();
