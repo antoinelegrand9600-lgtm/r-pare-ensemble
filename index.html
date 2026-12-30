@@ -638,9 +638,23 @@ const authClient = typeof supabaseClient !== 'undefined'
   ? supabaseClient
   : (typeof sb !== 'undefined' ? sb : null);
 
-const authClient = typeof supabaseClient !== 'undefined'
-  ? supabaseClient
-  : (typeof sb !== 'undefined' ? sb : null);
+(() => {
+  const client =
+    (typeof supabaseClient !== 'undefined' && supabaseClient) ||
+    (typeof sb !== 'undefined' && sb) ||
+    (typeof supabase !== 'undefined' && supabase?.auth && supabase) ||
+    null;
+
+  if (!client?.auth?.onAuthStateChange) return;
+
+  client.auth.onAuthStateChange(async (event, session) => {
+    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+      if (Notification.permission === 'granted' && typeof subscribeToPush === 'function') {
+        await subscribeToPush(session.user);
+      }
+    }
+  });
+})();
 
 if (authClient?.auth?.onAuthStateChange) {
   authClient.auth.onAuthStateChange(async (event, session) => {
