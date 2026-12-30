@@ -13,11 +13,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Répar'Ensemble" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Google Sign-In (Connexion avec Gmail) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <!-- Cloudflare Turnstile (Captcha anti-bot) -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,9 +26,7 @@
       overflow-x: hidden;
       touch-action: manipulation;
     }
-    input, textarea, select, button {
-      touch-action: manipulation;
-    }
+    input, textarea, select, button { touch-action: manipulation; }
     body {
       background:
         radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.12), transparent 36%),
@@ -66,7 +61,6 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-  <!-- Toast notification (sans alert()) -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-xl border animate-fade-in"></div>
 
   <!-- BANDEAU INVITE NOTIFICATIONS POST-CONNEXION -->
@@ -116,7 +110,6 @@
             <span id="resolvedCountDesktop">0</span> résolues
           </div>
 
-          <!-- Bouton Boîte de notifications -->
           <button
             id="openNotifInboxBtn"
             type="button"
@@ -130,7 +123,6 @@
             <span id="notifInboxBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">0</span>
           </button>
 
-          <!-- Bouton Cloche (permission push) -->
           <button
             id="enableNotifBtn"
             type="button"
@@ -156,18 +148,20 @@
             <span class="hidden sm:inline">Info</span>
           </button>
 
+          <button
+            id="openInstallBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[42px] px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-slate-700 hover:text-blue-700 text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"
+            title="Installer en application"
+          >
+            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span class="hidden md:inline">Installer</span>
+          </button>
+
           <div id="authArea" class="shrink-0 flex items-center h-[38px] sm:h-[42px]"></div>
-<button
-  id="openInstallBtn"
-  type="button"
-  class="inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[42px] px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-slate-700 hover:text-blue-700 text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"
-  title="Installer en application"
->
-  <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-  </svg>
-  <span class="hidden md:inline">Installer</span>
-</button>
+
           <button
             id="openNewPostBtn"
             type="button"
@@ -196,14 +190,9 @@
     </div>
   </header>
 
-  <!-- Contenu principal -->
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-
-    <!-- VUE 1 : FIL D'ANNONCES -->
     <section id="feedView" class="space-y-6 animate-fade-in">
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white p-6 sm:p-8 soft-shadow">
-        <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-        <div class="absolute right-20 -bottom-12 w-40 h-40 rounded-full bg-sky-300/20 blur-2xl pointer-events-none"></div>
         <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div class="max-w-xl">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-blue-50 text-xs font-semibold border border-white/20 mb-3">
@@ -231,25 +220,11 @@
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex p-1.5 rounded-2xl glass-card border border-white soft-shadow gap-1">
-          <button
-            type="button"
-            id="tabHelpRequests"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm transition cursor-pointer"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
-            </svg>
+          <button type="button" id="tabHelpRequests" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm transition cursor-pointer">
             Demandes d'aide
             <span id="tabHelpCount" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-white/20 text-white">0</span>
           </button>
-          <button
-            type="button"
-            id="tabResolvedRequests"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100/80 transition cursor-pointer"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+          <button type="button" id="tabResolvedRequests" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100/80 transition cursor-pointer">
             Annonces résolues
             <span id="tabResolvedCount" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">0</span>
           </button>
@@ -261,15 +236,7 @@
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="categoryFilters"></div>
           <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
             <div class="flex items-center gap-1.5" id="statusFilters"></div>
-            <button
-              type="button"
-              id="sortOrderBtn"
-              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1"
-              title="Changer l'ordre d'affichage"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5L7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5" />
-              </svg>
+            <button type="button" id="sortOrderBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1">
               <span id="sortOrderLabel">Plus récent</span>
             </button>
           </div>
@@ -279,11 +246,6 @@
       <div id="postsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
 
       <div id="emptyState" class="hidden glass-card border border-white rounded-3xl p-10 text-center soft-shadow">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
-          </svg>
-        </div>
         <h3 class="text-lg font-bold text-slate-900">Aucune annonce trouvée</h3>
         <p class="text-sm text-slate-500 mt-1">Essaie d'élargir ta recherche ou réinitialise les filtres.</p>
         <button id="resetFiltersBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer">
@@ -292,18 +254,12 @@
       </div>
     </section>
 
-    <!-- VUE 2 : DÉTAIL D'UNE ANNONCE -->
     <section id="detailView" class="hidden space-y-5 animate-fade-in">
       <button id="backToFeedBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl glass-card border border-white text-sm font-semibold text-slate-700 hover:text-blue-600 soft-shadow transition cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
-        </svg>
         Retour aux annonces
       </button>
-
       <div id="detailContent"></div>
     </section>
-
   </main>
 
   <!-- MODALE : BOÎTE DE NOTIFICATIONS -->
@@ -315,63 +271,51 @@
           <p class="text-xs text-slate-500">Historique de tes alertes et dates précises</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="clearNotifInboxBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-[11px] font-bold transition cursor-pointer">
-            Tout vider
-          </button>
-          <button id="closeNotifInboxModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+          <button id="clearNotifInboxBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-[11px] font-bold transition cursor-pointer">Tout vider</button>
+          <button id="closeNotifInboxModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0">✕</button>
         </div>
       </div>
       <div id="notifInboxList" class="overflow-y-auto flex-1 p-4 space-y-2.5"></div>
     </div>
   </div>
 
-  <!-- MODALE : ONBOARDING CENTRES D'INTÉRÊT (APRÈS CONNEXION) -->
+  <!-- MODALE : CENTRES D'INTÉRÊT -->
   <div id="interestsModal" class="hidden fixed inset-0 z-[78] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in my-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Qu'est-ce qui t'intéresse le plus ?</h2>
-          <p class="text-xs text-slate-500">Choisis un ou plusieurs domaines pour personnaliser ton expérience</p>
+          <p class="text-xs text-slate-500">Choisis un ou plusieurs domaines</p>
         </div>
-        <button id="closeInterestsModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+        <button id="closeInterestsModal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0">✕</button>
       </div>
       <div class="p-5 space-y-4">
         <div id="interestsGrid" class="grid grid-cols-2 gap-2.5">
           <button type="button" data-interest="Bricolage" class="interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
-            <span class="text-lg">🛠️</span>
-            <span class="text-xs font-bold text-slate-800">Bricolage</span>
+            <span class="text-lg">🛠️</span><span class="text-xs font-bold text-slate-800">Bricolage</span>
           </button>
           <button type="button" data-interest="Téléphone / PC" class="interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
-            <span class="text-lg">📱</span>
-            <span class="text-xs font-bold text-slate-800">Téléphones / PC</span>
+            <span class="text-lg">📱</span><span class="text-xs font-bold text-slate-800">Téléphones / PC</span>
           </button>
           <button type="button" data-interest="Électroménager" class="interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
-            <span class="text-lg">🔌</span>
-            <span class="text-xs font-bold text-slate-800">Électroménager</span>
+            <span class="text-lg">🔌</span><span class="text-xs font-bold text-slate-800">Électroménager</span>
           </button>
           <button type="button" data-interest="Auto / Vélo" class="interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
-            <span class="text-lg">🚲</span>
-            <span class="text-xs font-bold text-slate-800">Auto / Vélo</span>
+            <span class="text-lg">🚲</span><span class="text-xs font-bold text-slate-800">Auto / Vélo</span>
           </button>
           <button type="button" data-interest="Autre" class="interest-chip col-span-2 p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5">
-            <span class="text-lg">✨</span>
-            <span class="text-xs font-bold text-slate-800">Autre / Un peu de tout</span>
+            <span class="text-lg">✨</span><span class="text-xs font-bold text-slate-800">Autre / Un peu de tout</span>
           </button>
         </div>
-
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button id="skipInterestsBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer">
-            Passer
-          </button>
-          <button id="saveInterestsBtn" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-            Valider mes choix
-          </button>
+          <button id="skipInterestsBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer">Passer</button>
+          <button id="saveInterestsBtn" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">Valider mes choix</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODALE : GUIDE D'INSTALLATION PWA (iOS / ANDROID) -->
+  <!-- MODALE : GUIDE D'INSTALLATION PWA -->
   <div id="installGuideModal" class="hidden fixed inset-0 z-[75] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden animate-fade-in my-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -379,43 +323,32 @@
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Installer Répar'Ensemble</h2>
           <p class="text-xs text-slate-500">Indispensable pour recevoir les notifications push</p>
         </div>
-        <button id="closeInstallGuideModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+        <button id="closeInstallGuideModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0">✕</button>
       </div>
-
       <div class="p-5 space-y-4 text-sm text-slate-700">
         <div id="iosGuideBlock" class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/70 space-y-1.5">
           <div class="font-extrabold text-blue-900">Sur iPhone / iPad (Safari)</div>
           <ol class="list-decimal list-inside text-xs text-blue-800 space-y-1 leading-relaxed">
-            <li>Appuie sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut).</li>
-            <li>Choisis <strong>Sur l'écran d'accueil</strong> puis <strong>Ajouter</strong>.</li>
-            <li>Ouvre <strong>Répar'Ensemble</strong> depuis l'icône, puis appuie sur la cloche.</li>
+            <li>Appuie sur <strong>Partager</strong> puis <strong>Sur l'écran d'accueil</strong>.</li>
+            <li>Confirme avec <strong>Ajouter</strong>.</li>
+            <li>Ouvre l'icône puis active la cloche.</li>
           </ol>
         </div>
-
         <div id="androidGuideBlock" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
           <div class="font-extrabold text-slate-900">Sur Android / Ordinateur</div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Installe l'app en un clic ou via le menu du navigateur (<strong>Installer l'application</strong> / <strong>Ajouter à l'écran d'accueil</strong>).
-          </p>
-          <button
-            id="triggerInstallBtn"
-            type="button"
-            class="hidden w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
-          >
+          <p class="text-xs text-slate-600 leading-relaxed">Installe l'app via le bouton ci-dessous ou le menu du navigateur.</p>
+          <button id="triggerInstallBtn" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
             Installer l'application maintenant
           </button>
         </div>
-
         <div class="flex justify-end">
-          <button id="ackInstallGuideBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-            Compris
-          </button>
+          <button id="ackInstallGuideBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Compris</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODALE : POSTER UNE PANNE -->
+  <!-- MODALE : POSTER / MODIFIER -->
   <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[88dvh] flex flex-col overflow-hidden border border-slate-100 animate-fade-in my-auto">
       <div class="shrink-0 bg-white px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
@@ -423,293 +356,140 @@
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Poster une panne</h2>
           <p class="text-xs text-slate-500">Décris ton appareil et cadre bien la photo</p>
         </div>
-        <button id="closeNewPostModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+        <button id="closeNewPostModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base font-bold transition cursor-pointer shrink-0">✕</button>
       </div>
-
       <form id="newPostForm" class="overflow-y-auto flex-1 overscroll-contain p-5 sm:p-6 space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Titre de la panne *</label>
-          <input id="postTitle" type="text" required placeholder="Ex: Machine à café De'Longhi ne chauffe plus" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          <input id="postTitle" type="text" required placeholder="Ex: Machine à café De'Longhi ne chauffe plus" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl" />
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Catégorie *</label>
-            <div class="relative" id="customCategorySelect">
-              <input id="postCategory" type="hidden" value="Électroménager" />
-              <button
-                type="button"
-                id="categorySelectBtn"
-                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 hover:bg-white border border-slate-200 hover:border-blue-300 rounded-xl flex items-center justify-between transition focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 cursor-pointer"
-              >
-                <span id="categorySelectLabel" class="font-medium text-slate-800">Électroménager</span>
-                <svg id="categorySelectChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                </svg>
-              </button>
-              <div
-                id="categorySelectMenu"
-                class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200/90 rounded-2xl shadow-xl shadow-blue-900/10 p-1.5 z-30 animate-fade-in"
-              >
-                <button type="button" data-value="Électroménager" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between bg-blue-50 text-blue-700 font-semibold transition cursor-pointer">
-                  <span>Électroménager</span>
-                  <span class="cat-check text-blue-600">✓</span>
-                </button>
-                <button type="button" data-value="Téléphone / PC" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer">
-                  <span>Téléphone / PC</span>
-                  <span class="cat-check text-blue-600 hidden">✓</span>
-                </button>
-                <button type="button" data-value="Auto / Vélo" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer">
-                  <span>Auto / Vélo</span>
-                  <span class="cat-check text-blue-600 hidden">✓</span>
-                </button>
-                <button type="button" data-value="Bricolage" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer">
-                  <span>Bricolage</span>
-                  <span class="cat-check text-blue-600 hidden">✓</span>
-                </button>
-                <button type="button" data-value="Autre" class="cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer">
-                  <span>Autre</span>
-                  <span class="cat-check text-blue-600 hidden">✓</span>
-                </button>
-              </div>
-            </div>
+            <select id="postCategory" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="Électroménager">Électroménager</option>
+              <option value="Téléphone / PC">Téléphone / PC</option>
+              <option value="Auto / Vélo">Auto / Vélo</option>
+              <option value="Bricolage">Bricolage</option>
+              <option value="Autre">Autre</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Marque / Modèle</label>
-            <input id="postBrand" type="text" placeholder="Ex: Bosch Serie 4" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input id="postBrand" type="text" placeholder="Ex: Bosch Serie 4" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl" />
           </div>
         </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="postDescription" class="block text-xs font-bold text-slate-700">Description du problème *</label>
-            <button
-              type="button"
-              id="aiImproveDescBtn"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200/80 text-blue-700 text-[11px] font-bold transition cursor-pointer shrink-0"
-            >
-              <span>✨</span>
-              <span>M'aider à préciser</span>
-            </button>
-          </div>
-          <textarea id="postDescription" rows="3" required placeholder="Explique ce qui se passe, les symptômes, ce que tu as déjà essayé..." class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"></textarea>
-
-          <div id="aiHelperPanel" class="hidden rounded-2xl bg-gradient-to-br from-blue-50/90 to-indigo-50/80 border border-blue-200/80 p-3.5 space-y-3 animate-fade-in">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-xs font-extrabold text-blue-900">✨ Complète ton annonce en 3 questions rapides</div>
-                <p id="aiHelperSubtitle" class="text-[11px] text-blue-700/90 mt-0.5">Réponds en quelques mots, on structure la description automatiquement.</p>
-              </div>
-              <button type="button" id="aiCloseHelperBtn" class="w-6 h-6 rounded-lg bg-white/80 hover:bg-white text-slate-500 hover:text-slate-800 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0" aria-label="Fermer l'aide">✕</button>
-            </div>
-            <div id="aiQuestionsList" class="space-y-2.5"></div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-              <button type="button" id="aiCancelHelperBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
-                Annuler
-              </button>
-              <button type="button" id="aiApplyAnswersBtn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                Compléter ma description
-              </button>
-            </div>
-          </div>
-        </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Photo de l'appareil (cadrage carré)</label>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-50 border border-slate-200 rounded-2xl p-3">
-            <div class="sm:col-span-5">
-              <div class="aspect-square w-full max-w-[160px] mx-auto rounded-xl overflow-hidden bg-white border border-slate-200">
-                <img id="postImagePreview" src="https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet" alt="Aperçu" class="w-full h-full object-cover" style="object-position: 50% 50%;" />
-              </div>
+          <label for="postDescription" class="block text-xs font-bold text-slate-700 mb-1.5">Description du problème *</label>
+          <textarea id="postDescription" rows="3" required class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl resize-none"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <div class="sm:col-span-5">
+            <div class="aspect-square w-full max-w-[160px] mx-auto rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img id="postImagePreview" src="https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet" alt="Aperçu" class="w-full h-full object-cover" />
             </div>
-            <div class="sm:col-span-7 space-y-2.5">
-              <label class="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-bold text-slate-700 hover:text-blue-700 transition cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                </svg>
-                Choisir une photo
-                <input id="postImageInput" type="file" accept="image/*" class="hidden" />
-              </label>
-
-              <div class="flex gap-1.5">
-                <button type="button" id="fitCoverBtn" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
-                  Remplir
-                </button>
-                <button type="button" id="fitContainBtn" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 transition cursor-pointer">
-                  Voir tout
-                </button>
-              </div>
-
-              <div id="cropYControl" class="space-y-1">
-                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                  <span>Cadrage vertical</span>
-                  <span id="cropYValue">50%</span>
-                </div>
-                <input id="cropYSlider" type="range" min="0" max="100" value="50" class="w-full accent-blue-600 cursor-pointer" />
-              </div>
+          </div>
+          <div class="sm:col-span-7 space-y-2">
+            <label class="inline-flex items-center justify-center w-full py-2 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+              Choisir une photo
+              <input id="postImageInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <div class="flex gap-1.5">
+              <button type="button" id="fitCoverBtn" class="flex-1 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white cursor-pointer">Remplir</button>
+              <button type="button" id="fitContainBtn" class="flex-1 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Voir tout</button>
+            </div>
+            <div id="cropYControl" class="space-y-1">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500"><span>Cadrage vertical</span><span id="cropYValue">50%</span></div>
+              <input id="cropYSlider" type="range" min="0" max="100" value="50" class="w-full accent-blue-600 cursor-pointer" />
             </div>
           </div>
         </div>
-
-        <div class="flex items-center justify-end gap-2.5 pt-3 pb-1 border-t border-slate-100">
-          <button type="button" id="cancelNewPostBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
-            Annuler
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
-            Publier l'annonce
-          </button>
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" id="cancelNewPostBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold cursor-pointer">Publier l'annonce</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODALE : INSCRIPTION / CONNEXION -->
+  <!-- MODALE : AUTH -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[88dvh] flex flex-col border border-slate-100 overflow-hidden animate-fade-in my-auto">
-      <div class="shrink-0 px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="shrink-0 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h2 id="authModalTitle" class="text-lg font-extrabold text-slate-900">Créer un compte</h2>
-        <button id="closeAuthModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+        <button id="closeAuthModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer">✕</button>
       </div>
-
-      <div class="overflow-y-auto flex-1 overscroll-contain p-5 sm:p-6 space-y-4">
+      <div class="overflow-y-auto flex-1 p-6 space-y-4">
         <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 gap-1">
-          <button type="button" id="authTabRegister" class="py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer">Inscription</button>
-          <button type="button" id="authTabLogin" class="py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">Connexion</button>
+          <button type="button" id="authTabRegister" class="py-2 rounded-xl text-xs font-bold bg-white text-blue-600 cursor-pointer">Inscription</button>
+          <button type="button" id="authTabLogin" class="py-2 rounded-xl text-xs font-bold text-slate-600 cursor-pointer">Connexion</button>
         </div>
-
         <div id="authError" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-
-        <div class="space-y-2.5">
-          <div id="googleBtnContainer" class="flex justify-center"></div>
-          <button
-            type="button"
-            id="googleFallbackBtn"
-            class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition cursor-pointer"
-          >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-            </svg>
-            Continuer avec Google / Gmail
-          </button>
-          <div class="relative flex items-center py-1">
-            <div class="flex-grow border-t border-slate-200"></div>
-            <span class="shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">ou par e-mail</span>
-            <div class="flex-grow border-t border-slate-200"></div>
-          </div>
-        </div>
-
+        <div id="googleBtnContainer" class="flex justify-center"></div>
         <form id="authForm" class="space-y-3.5">
           <input id="authWebsite" type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" />
           <div id="authNameWrap">
             <label for="authName" class="block text-xs font-bold text-slate-700 mb-1.5">Nom ou pseudo</label>
-            <input id="authName" type="text" placeholder="Ex: Camille R." class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input id="authName" type="text" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
           </div>
           <div>
             <label for="authEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Adresse e-mail</label>
-            <input id="authEmail" type="email" required placeholder="toi@exemple.fr" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input id="authEmail" type="email" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
           </div>
           <div>
             <label for="authPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Mot de passe</label>
-            <input id="authPassword" type="password" required minlength="6" placeholder="6 caractères minimum" class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input id="authPassword" type="password" required minlength="6" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
           </div>
-
           <div id="turnstileContainer" class="flex justify-center pt-1"></div>
-
-          <div id="fallbackCaptchaWrap" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-              <input id="fallbackCaptchaCheck" type="checkbox" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
-              <span>Je ne suis pas un robot <span class="text-[10px] text-slate-400 font-normal">(vérification locale)</span></span>
+          <div id="fallbackCaptchaWrap" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="fallbackCaptchaCheck" type="checkbox" class="w-4 h-4 accent-blue-600" />
+              <span>Je ne suis pas un robot</span>
             </label>
           </div>
-
-          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
-            Créer mon compte
-          </button>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold cursor-pointer">Créer mon compte</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- MODALE : CONFIRMATION DE SUPPRESSION -->
-  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-100 space-y-4 animate-fade-in my-auto">
-      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-        </svg>
-      </div>
+  <!-- MODALE : SUPPRESSION -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-100 space-y-4">
       <div class="text-center">
         <h3 class="text-base font-extrabold text-slate-900">Supprimer cette annonce ?</h3>
-        <p class="text-xs text-slate-500 mt-1">Cette action est définitive et supprimera également les réponses associées.</p>
+        <p class="text-xs text-slate-500 mt-1">Action définitive.</p>
       </div>
       <div class="flex gap-2.5">
-        <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">Annuler</button>
-        <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition cursor-pointer">Supprimer</button>
+        <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Annuler</button>
+        <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold cursor-pointer">Supprimer</button>
       </div>
     </div>
   </div>
 
-  <!-- MODALE : PROFIL UTILISATEUR -->
-  <div id="profileModal" class="hidden fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[88dvh] flex flex-col border border-slate-100 overflow-hidden animate-fade-in my-auto">
-      <div class="shrink-0 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+  <!-- MODALE : PROFIL -->
+  <div id="profileModal" class="hidden fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h2 class="text-lg font-extrabold text-slate-900">Mon profil</h2>
-        <button id="closeProfileModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+        <button id="closeProfileModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer">✕</button>
       </div>
-      <div id="profileModalBody" class="overflow-y-auto flex-1 p-6 space-y-4"></div>
+      <div id="profileModalBody" class="p-6 space-y-4"></div>
     </div>
   </div>
 
-  <!-- MODALE : INFOS, SÉCURITÉ & PRÉVENTIONS -->
-  <div id="infoModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden border border-slate-100 animate-fade-in my-auto">
-      <div class="shrink-0 bg-white px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-extrabold shrink-0">i</div>
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Préventions &amp; Règles d'entraide</h2>
-            <p class="text-xs text-slate-500">À lire avant de réparer ou de conseiller</p>
-          </div>
-        </div>
-        <button id="closeInfoModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer shrink-0" aria-label="Fermer">✕</button>
+  <!-- MODALE : INFO -->
+  <div id="infoModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg border border-slate-100 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Préventions &amp; Règles d'entraide</h2>
+        <button id="closeInfoModal" type="button" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer">✕</button>
       </div>
-
-      <div class="overflow-y-auto flex-1 overscroll-contain p-5 sm:p-6 space-y-3.5 text-sm text-slate-700">
-        <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/70 space-y-1">
-          <div class="font-extrabold text-blue-900">1. Respect &amp; bienveillance</div>
-          <p class="text-xs text-blue-800 leading-relaxed">
-            Pas d'insultes, de moqueries ou de messages méchants. Un filtre automatique bloque certains termes, et l'auteur d'une annonce peut supprimer toute réponse inappropriée.
-          </p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 space-y-1">
-          <div class="font-extrabold text-amber-900">2. Ne pas tenter de réparations trop dangereuses</div>
-          <p class="text-xs text-amber-800 leading-relaxed">
-            Évite les interventions sur la haute tension (230V sous secteur, micro-ondes, condensateurs chargés), les batteries lithium gonflées/percées ou les circuits de gaz. En cas de doute, confie l'appareil à un professionnel.
-          </p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 space-y-1">
-          <div class="font-extrabold text-emerald-900">3. Couper l'alimentation &amp; protéger ses yeux</div>
-          <p class="text-xs text-emerald-800 leading-relaxed">
-            Débranche toujours l'appareil (et retire la batterie si possible) avant d'ouvrir le boîtier. Utilise des lunettes de protection et des outils isolés.
-          </p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-          <div class="font-extrabold text-slate-900">4. Photos claires &amp; responsabilité partagée</div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Les conseils donnés sur Répar'Ensemble sont collaboratifs et indicatifs : chacun reste responsable de ses manipulations.
-          </p>
-        </div>
-        <div class="pt-2 flex items-center justify-between gap-3">
-          <span id="infoCountdownText" class="text-xs font-semibold text-slate-400">Lecture obligatoire : 3s</span>
-          <button type="button" id="ackInfoBtn" disabled class="px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-sm font-bold transition cursor-not-allowed">
-            Compris (3s)
-          </button>
+      <div class="p-6 space-y-3 text-xs text-slate-700">
+        <p>Débranche toujours l'appareil avant ouverture, évite la haute tension et les batteries gonflées, et reste courtois.</p>
+        <div class="pt-2 flex items-center justify-between">
+          <span id="infoCountdownText" class="font-semibold text-slate-400">Lecture : 3s</span>
+          <button type="button" id="ackInfoBtn" disabled class="px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-sm font-bold cursor-not-allowed">Compris (3s)</button>
         </div>
       </div>
     </div>
@@ -717,16 +497,52 @@
 
   <script>
     const VAPID_PUBLIC_KEY = 'BPUsMdmT50-8YSPB7jGmA_haKIAILGx0diu_t6Vw6sIlpjJAwk5UWxVsimQbBJM_BINi_3cj8BwUmjhKQTBSoo8';
+    const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_s85ra5I4QYfOBAdYr7EmDA_4u3OXidO';
+    const GOOGLE_CLIENT_ID = '731806392243-kmklpfn7vtsa5iarh199tgvpl6hr8vh3.apps.googleusercontent.com';
+    const TURNSTILE_SITE_KEY = 'YOUR_TURNSTILE_SITE_KEY';
+
+    const STORAGE_POSTS = 'repar_ensemble_posts_v2';
+    const STORAGE_USERS = 'repar_ensemble_users_v1';
+    const STORAGE_CURRENT_USER = 'repar_ensemble_current_user_v1';
+    const STORAGE_VOTES = 'repar_ensemble_votes_v1';
+    const STORAGE_INFO_SEEN = 'repar_ensemble_info_seen_v1';
+    const STORAGE_NOTIF_INBOX = 'repar_ensemble_notif_inbox_v1';
+    const STORAGE_INTERESTS = 'repar_ensemble_interests_v1';
+    const STORAGE_NOTIF_ENABLED = 'repar_ensemble_notif_enabled_v1';
+    const STORAGE_NOTIF_PROMPTED = 'repar_ensemble_notif_prompted_v1';
+
+    const CATEGORIES = ['Toutes', 'Électroménager', 'Téléphone / PC', 'Auto / Vélo', 'Bricolage', 'Autre'];
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1',
+        title: "Machine à café De'Longhi ne chauffe plus",
+        category: 'Électroménager',
+        brand: "De'Longhi Magnifica S",
+        description: "Elle s'allume normalement mais l'eau reste froide.",
+        author: 'Marc B.',
+        authorEmail: 'marc@demo.fr',
+        createdAt: '28 déc. 2026 à 20:15',
+        status: 'En cours',
+        image: 'https://placehold.co/600x600/dbeafe/1e40af?text=Machine+a+cafe',
+        imageFit: 'cover',
+        imagePosY: 50,
+        replies: []
+      }
+    ];
+
+    let supabaseClient = null;
+    try {
+      if (window.supabase?.createClient) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch {}
 
     function urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
       const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
       const rawData = atob(base64);
-      const outputArray = new Uint8Array(rawData.length);
-      for (let i = 0; i < rawData.length; ++i) {
-        outputArray[i] = rawData.charCodeAt(i);
-      }
-      return outputArray;
+      return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
     }
 
     function isIosDevice() {
@@ -735,283 +551,16 @@
     }
 
     function isStandaloneApp() {
-  const modes = [
-    '(display-mode: standalone)',
-    '(display-mode: window-controls-overlay)',
-    '(display-mode: minimal-ui)',
-    '(display-mode: fullscreen)'
-  ];
-  const matchesDisplayMode = modes.some((query) => {
-    try {
-      return window.matchMedia(query).matches;
-    } catch {
-      return false;
-    }
-  });
-  return matchesDisplayMode || window.navigator.standalone === true;
-}
-
-// À garder UNE SEULE FOIS dans <script> (supprime l'ancien bloc doublon)
-const openInstallBtn = document.getElementById('openInstallBtn');
-
-function syncInstallButtonVisibility() {
-  if (!openInstallBtn) return;
-  openInstallBtn.classList.toggle('hidden', isStandaloneApp());
-}
-
-if (openInstallBtn) {
-  openInstallBtn.addEventListener('click', openInstallGuideModal);
-  syncInstallButtonVisibility();
-
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    triggerInstallBtn.classList.add('hidden');
-    syncInstallButtonVisibility();
-  });
-
-  ['standalone', 'window-controls-overlay', 'minimal-ui', 'fullscreen'].forEach((mode) => {
-    try {
-      const mql = window.matchMedia(`(display-mode: ${mode})`);
-      if (mql.addEventListener) {
-        mql.addEventListener('change', syncInstallButtonVisibility);
-      }
-    } catch {}
-  });
-}
-    
-
-    // =========================================================================
-    // CONSTANTES & STOCKAGE LOCAL
-    // =========================================================================
-    const STORAGE_POSTS = 'repar_ensemble_posts_v2';
-    const STORAGE_USERS = 'repar_ensemble_users_v1';
-    const STORAGE_CURRENT_USER = 'repar_ensemble_current_user_v1';
-    const STORAGE_VOTES = 'repar_ensemble_votes_v1';
-    const STORAGE_INFO_SEEN = 'repar_ensemble_info_seen_v1';
-    const STORAGE_NOTIF_INBOX = 'repar_ensemble_notif_inbox_v1';
-    const STORAGE_INTERESTS = 'repar_ensemble_interests_v1';
-
-    const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_s85ra5I4QYfOBAdYr7EmDA_4u3OXidO';
-    let supabaseClient = null;
-    try {
-      if (window.supabase && window.supabase.createClient && SUPABASE_URL && SUPABASE_KEY) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-    } catch (e) {
-      console.warn('Supabase init error:', e);
-    }
-
-    if (supabaseClient?.auth?.onAuthStateChange) {
-      supabaseClient.auth.onAuthStateChange(async (event, session) => {
-        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-          if (Notification.permission === 'granted' && typeof subscribeToPush === 'function') {
-            await subscribeToPush(session.user);
-          }
-        }
+      const modes = [
+        '(display-mode: standalone)',
+        '(display-mode: window-controls-overlay)',
+        '(display-mode: minimal-ui)',
+        '(display-mode: fullscreen)'
+      ];
+      const matchesDisplayMode = modes.some(q => {
+        try { return window.matchMedia(q).matches; } catch { return false; }
       });
-    }
-
-    function mapRowToPost(row, repliesRows) {
-      const postReplies = repliesRows.filter(r => r.post_id === row.id);
-      const topLevel = postReplies.filter(r => !r.parent_id).map(r => ({
-        id: r.id,
-        author: r.author,
-        authorEmail: r.author_email,
-        text: r.text,
-        createdAt: r.created_at,
-        votes: r.votes || 0,
-        isSolution: !!r.is_solution,
-        children: postReplies
-          .filter(c => c.parent_id === r.id)
-          .map(c => ({
-            id: c.id,
-            author: c.author,
-            authorEmail: c.author_email,
-            text: c.text,
-            createdAt: c.created_at
-          }))
-      }));
-      return {
-        id: row.id,
-        title: row.title,
-        category: row.category,
-        brand: row.brand || '',
-        description: row.description,
-        author: row.author,
-        authorEmail: row.author_email,
-        createdAt: row.created_at,
-        status: row.status || 'Ouvert',
-        image: row.image || 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet',
-        imageFit: row.image_fit || 'cover',
-        imagePosY: typeof row.image_pos_y === 'number' ? row.image_pos_y : 50,
-        replies: topLevel
-      };
-    }
-
-    async function loadPostsFromSupabase() {
-      if (!supabaseClient) return;
-      try {
-        const [postsRes, repliesRes] = await Promise.all([
-          supabaseClient.from('posts').select('*').order('created_ts', { ascending: false }),
-          supabaseClient.from('replies').select('*').order('created_ts', { ascending: true })
-        ]);
-        if (postsRes.error || repliesRes.error) {
-          console.warn('Supabase fetch error:', postsRes.error || repliesRes.error);
-          return;
-        }
-        if (Array.isArray(postsRes.data) && postsRes.data.length > 0) {
-          posts = postsRes.data.map(row => mapRowToPost(row, repliesRes.data || []));
-          savePosts();
-          updateStats();
-          renderPosts();
-          if (selectedPostId) renderDetail(selectedPostId);
-        }
-      } catch (err) {
-        console.warn('Supabase load failed:', err);
-      }
-    }
-
-    async function sbUpsertPost(post) {
-      if (!supabaseClient) return;
-      try {
-        const { error } = await supabaseClient.from('posts').upsert({
-          id: post.id,
-          title: post.title,
-          category: post.category,
-          brand: post.brand || '',
-          description: post.description,
-          author: post.author,
-          author_email: post.authorEmail,
-          created_at: post.createdAt,
-          status: post.status,
-          image: post.image,
-          image_fit: post.imageFit || 'cover',
-          image_pos_y: typeof post.imagePosY === 'number' ? post.imagePosY : 50
-        });
-        if (error) console.warn('Supabase upsert post error:', error);
-      } catch (e) {}
-    }
-
-    async function sbDeletePost(postId) {
-      if (!supabaseClient) return;
-      try {
-        await supabaseClient.from('posts').delete().eq('id', postId);
-      } catch (e) {}
-    }
-
-    async function sbUpsertReply(postId, reply, parentId = null) {
-      if (!supabaseClient) return;
-      try {
-        const { error } = await supabaseClient.from('replies').upsert({
-          id: reply.id,
-          post_id: postId,
-          parent_id: parentId,
-          author: reply.author,
-          author_email: reply.authorEmail,
-          text: reply.text,
-          created_at: reply.createdAt,
-          votes: typeof reply.votes === 'number' ? reply.votes : 0,
-          is_solution: !!reply.isSolution
-        });
-        if (error) console.warn('Supabase upsert reply error:', error);
-      } catch (e) {}
-    }
-
-    async function sbDeleteReply(replyId) {
-      if (!supabaseClient) return;
-      try {
-        await supabaseClient.from('replies').delete().eq('id', replyId);
-      } catch (e) {}
-    }
-
-    const CATEGORIES = ['Toutes', 'Électroménager', 'Téléphone / PC', 'Auto / Vélo', 'Bricolage', 'Autre'];
-
-    const DEFAULT_POSTS = [
-      {
-        id: 'p1',
-        title: "Machine à café De'Longhi ne chauffe plus",
-        category: 'Électroménager',
-        brand: "De'Longhi Magnifica S",
-        description: "Elle s'allume normalement et fait du bruit au démarrage, mais l'eau sort complètement froide. Un détartrage a déjà été fait la semaine dernière.",
-        author: 'Marc B.',
-        authorEmail: 'marc@demo.fr',
-        createdAt: '28 déc. 2026 à 20:15',
-        status: 'En cours',
-        image: 'https://placehold.co/600x600/dbeafe/1e40af?text=Machine+a+cafe',
-        imageFit: 'cover',
-        imagePosY: 50,
-        replies: [
-          {
-            id: 'r1',
-            author: 'Sophie L.',
-            authorEmail: 'sophie@demo.fr',
-            text: "Vérifie les deux thermostats de sécurité (klixons) fixés sur le bloc chauffant avec un multimètre en mode continuité. Il arrive souvent qu'un des deux se déclenche après une surchauffe.",
-            createdAt: '28 déc. 2026 à 21:05',
-            votes: 4,
-            isSolution: false,
-            children: []
-          }
-        ]
-      },
-      {
-        id: 'p2',
-        title: 'Port USB-C de mon PC portable ne charge plus',
-        category: 'Téléphone / PC',
-        brand: 'Lenovo ThinkPad T14',
-        description: "Le chargeur fonctionne bien sur un autre ordinateur. Sur le mien, le câble a un peu de jeu et la LED de charge clignote parfois orange puis s'éteint.",
-        author: 'Alex D.',
-        authorEmail: 'alex@demo.fr',
-        createdAt: '28 déc. 2026 à 17:40',
-        status: 'En cours',
-        image: 'https://placehold.co/600x600/e0f2fe/0369a1?text=Port+USB-C',
-        imageFit: 'contain',
-        imagePosY: 50,
-        replies: [
-          {
-            id: 'r2',
-            author: 'Julie M.',
-            authorEmail: 'julie@demo.fr',
-            text: "Éteins le PC et inspecte l'intérieur du port avec une lampe : un petit amas de poussière compressée empêche souvent la fiche d'entrer à fond. Nettoie doucement avec un cure-dent en plastique ou bois.",
-            createdAt: '28 déc. 2026 à 18:22',
-            votes: 7,
-            isSolution: false,
-            children: []
-          }
-        ]
-      },
-      {
-        id: 'p3',
-        title: 'Lave-linge Bosch affiche erreur E18',
-        category: 'Électroménager',
-        brand: 'Bosch Serie 4',
-        description: "La machine s'arrête juste avant l'essorage avec de l'eau encore visible au fond du tambour et le code erreur E18 à l'écran.",
-        author: 'Léa T.',
-        authorEmail: 'lea@demo.fr',
-        createdAt: '27 déc. 2026 à 14:30',
-        status: 'Résolu',
-        image: 'https://placehold.co/600x600/d1fae5/065f46?text=Lave-linge+E18',
-        imageFit: 'cover',
-        imagePosY: 50,
-        replies: [
-          {
-            id: 'r3',
-            author: 'Thomas V.',
-            authorEmail: 'thomas@demo.fr',
-            text: "E18 correspond à un défaut de vidange. Ouvre la trappe en bas à droite, pose une serviette et vide le filtre de la pompe : une pièce de monnaie ou une barrette bloque souvent l'hélice.",
-            createdAt: '27 déc. 2026 à 15:10',
-            votes: 12,
-            isSolution: true,
-            children: []
-          }
-        ]
-      }
-    ];
-
-    function formatDateTime(date = new Date()) {
-      const datePart = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-      const timePart = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-      return `${datePart} à ${timePart}`;
+      return matchesDisplayMode || window.navigator.standalone === true;
     }
 
     function safeLoadJSON(key, fallback) {
@@ -1023,74 +572,23 @@ if (openInstallBtn) {
       }
     }
 
-    function loadPosts() {
-      return safeLoadJSON(STORAGE_POSTS, DEFAULT_POSTS);
-    }
-
-    function savePosts() {
-      try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts)); } catch {}
-    }
-
-    function saveUsers() {
-      try { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); } catch {}
-    }
-
-    function saveCurrentUser() {
-      try {
-        if (currentUser) localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser));
-        else localStorage.removeItem(STORAGE_CURRENT_USER);
-      } catch {}
-    }
-
-    function saveUserVotes() {
-      try { localStorage.setItem(STORAGE_VOTES, JSON.stringify(userVotes)); } catch {}
-    }
-
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    const BANNED_WORDS = [
-      'connard', 'connasse', 'conne', 'encule', 'enculé', 'enculée',
-      'salope', 'putain', 'pute', 'merde', 'fdp', 'ntm', 'batard',
-      'bâtard', 'abruti', 'idiot', 'débile', 'debile', 'cretin',
-      'crétin', 'trouduc', 'tg', 'ta gueule', 'ferme ta gueule'
-    ];
-
-    function normalizeForModeration(str) {
-      return String(str || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
+    function formatDateTime(date = new Date()) {
+      const d = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+      const t = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      return `${d} à ${t}`;
     }
 
-    function containsInappropriateLanguage(text) {
-      const normalized = normalizeForModeration(text);
-      return BANNED_WORDS.some(word => {
-        const cleanWord = normalizeForModeration(word);
-        const escaped = cleanWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
-        return regex.test(normalized);
-      });
-    }
-
-    function renderPostImage(post) {
-      const fitClass = post.imageFit === 'contain' ? 'object-contain bg-slate-100' : 'object-cover';
-      const posY = typeof post.imagePosY === 'number' ? post.imagePosY : 50;
-      return `<img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-full h-full ${fitClass}" style="object-position: 50% ${posY}%;" onerror="this.src='https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet'" />`;
-    }
-
-    let posts = loadPosts();
+    let posts = safeLoadJSON(STORAGE_POSTS, DEFAULT_POSTS);
     let users = safeLoadJSON(STORAGE_USERS, []);
     let currentUser = safeLoadJSON(STORAGE_CURRENT_USER, null);
     let userVotes = safeLoadJSON(STORAGE_VOTES, []);
     let notifInbox = safeLoadJSON(STORAGE_NOTIF_INBOX, []);
     let userInterestsMap = safeLoadJSON(STORAGE_INTERESTS, {});
-
     let authMode = 'register';
     let activeTab = 'help';
     let activeCategory = 'Toutes';
@@ -1103,21 +601,27 @@ if (openInstallBtn) {
     let newPostImageData = 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
     let newPostImageFit = 'cover';
     let newPostImagePosY = 50;
+    let swRegistration = null;
+    let deferredInstallPrompt = null;
+    let selectedInterests = new Set();
+
+    function savePosts() { try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts)); } catch {} }
+    function saveUsers() { try { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); } catch {} }
+    function saveCurrentUser() {
+      try {
+        if (currentUser) localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser));
+        else localStorage.removeItem(STORAGE_CURRENT_USER);
+      } catch {}
+    }
+    function saveUserVotes() { try { localStorage.setItem(STORAGE_VOTES, JSON.stringify(userVotes)); } catch {} }
+    function saveNotifInbox() { try { localStorage.setItem(STORAGE_NOTIF_INBOX, JSON.stringify(notifInbox.slice(0, 50))); } catch {} }
+    function saveUserInterestsMap() { try { localStorage.setItem(STORAGE_INTERESTS, JSON.stringify(userInterestsMap)); } catch {} }
 
     function syncBodyScrollLock() {
       const anyOpen = [
-        'newPostModal',
-        'authModal',
-        'deleteConfirmModal',
-        'profileModal',
-        'infoModal',
-        'installGuideModal',
-        'notifInboxModal',
-        'interestsModal'
-      ].some(id => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains('hidden');
-      });
+        'newPostModal', 'authModal', 'deleteConfirmModal', 'profileModal',
+        'infoModal', 'installGuideModal', 'notifInboxModal', 'interestsModal'
+      ].some(id => !document.getElementById(id)?.classList.contains('hidden'));
       document.body.classList.toggle('overflow-hidden', anyOpen);
     }
 
@@ -1136,1432 +640,15 @@ if (openInstallBtn) {
       toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
-    // =========================================================================
-    // BOÎTE DE NOTIFICATIONS (HISTORIQUE + DATES PRÉCISES)
-    // =========================================================================
-    const notifInboxModal = document.getElementById('notifInboxModal');
-    const notifInboxBadge = document.getElementById('notifInboxBadge');
-    const notifInboxList = document.getElementById('notifInboxList');
-
-    function saveNotifInbox() {
-      try { localStorage.setItem(STORAGE_NOTIF_INBOX, JSON.stringify(notifInbox.slice(0, 50))); } catch {}
-    }
-
-    function updateNotifInboxBadge() {
-      const unread = notifInbox.filter(n => !n.read).length;
-      if (unread > 0) {
-        notifInboxBadge.textContent = unread > 9 ? '9+' : String(unread);
-        notifInboxBadge.classList.remove('hidden');
-      } else {
-        notifInboxBadge.classList.add('hidden');
-      }
-    }
-
-    function addNotificationToInbox(title, body, postId = null) {
-      notifInbox.unshift({
-        id: 'n' + Date.now() + Math.floor(Math.random() * 1000),
-        title,
-        body,
-        date: formatDateTime(),
-        postId,
-        read: false
-      });
-      notifInbox = notifInbox.slice(0, 50);
-      saveNotifInbox();
-      updateNotifInboxBadge();
-    }
-
-    function renderNotifInbox() {
-      if (notifInbox.length === 0) {
-        notifInboxList.innerHTML = `
-          <div class="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
-            Aucune notification pour le moment.
-          </div>
-        `;
-        return;
-      }
-      notifInboxList.innerHTML = notifInbox.map(item => `
-        <div data-notif-id="${escapeHtml(item.id)}" data-post-id="${escapeHtml(item.postId || '')}" class="notif-item p-3.5 rounded-2xl border ${item.read ? 'bg-white border-slate-200/80' : 'bg-blue-50/60 border-blue-200'} space-y-1 transition ${item.postId ? 'cursor-pointer hover:border-blue-300' : ''}">
-          <div class="flex items-start justify-between gap-2">
-            <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.title)}</div>
-            <span class="shrink-0 text-[10px] font-semibold text-slate-400">${escapeHtml(item.date)}</span>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.body)}</p>
-        </div>
-      `).join('');
-
-      notifInboxList.querySelectorAll('.notif-item').forEach(el => {
-        el.addEventListener('click', () => {
-          const pId = el.dataset.postId;
-          if (pId && posts.some(p => p.id === pId)) {
-            closeNotifInboxModal();
-            selectedPostId = pId;
-            document.getElementById('feedView').classList.add('hidden');
-            document.getElementById('detailView').classList.remove('hidden');
-            renderDetail(selectedPostId);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
-      });
-    }
-
-    function openNotifInboxModal() {
-      notifInbox.forEach(n => { n.read = true; });
-      saveNotifInbox();
-      updateNotifInboxBadge();
-      renderNotifInbox();
-      notifInboxModal.classList.remove('hidden');
-      syncBodyScrollLock();
-    }
-
-    function closeNotifInboxModal() {
-      notifInboxModal.classList.add('hidden');
-      syncBodyScrollLock();
-    }
-
-    document.getElementById('openNotifInboxBtn').addEventListener('click', openNotifInboxModal);
-    document.getElementById('closeNotifInboxModal').addEventListener('click', closeNotifInboxModal);
-    document.getElementById('clearNotifInboxBtn').addEventListener('click', () => {
-      notifInbox = [];
-      saveNotifInbox();
-      updateNotifInboxBadge();
-      renderNotifInbox();
-      showToast('Boîte de notifications vidée.', 'info');
-    });
-    notifInboxModal.addEventListener('click', (e) => {
-      if (e.target === notifInboxModal) closeNotifInboxModal();
-    });
-
-    // =========================================================================
-    // ONBOARDING CENTRES D'INTÉRÊT (POPUP APRÈS CONNEXION)
-    // =========================================================================
-    const interestsModal = document.getElementById('interestsModal');
-    let selectedInterests = new Set();
-
-    function saveUserInterestsMap() {
-      try { localStorage.setItem(STORAGE_INTERESTS, JSON.stringify(userInterestsMap)); } catch {}
-    }
-
-    function refreshInterestChipsUI() {
-      document.querySelectorAll('.interest-chip').forEach(btn => {
-        const active = selectedInterests.has(btn.dataset.interest);
-        btn.className = active
-          ? 'interest-chip p-3 rounded-2xl border border-blue-500 bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5 ring-2 ring-blue-500/20'
-          : 'interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5';
-        if (btn.dataset.interest === 'Autre') btn.classList.add('col-span-2');
-      });
-    }
-
-    document.querySelectorAll('.interest-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const val = btn.dataset.interest;
-        if (selectedInterests.has(val)) selectedInterests.delete(val);
-        else selectedInterests.add(val);
-        refreshInterestChipsUI();
-      });
-    });
-
-    function openInterestsModal() {
-      const existing = currentUser?.email ? (userInterestsMap[currentUser.email] || []) : [];
-      selectedInterests = new Set(existing);
-      refreshInterestChipsUI();
-      interestsModal.classList.remove('hidden');
-      syncBodyScrollLock();
-    }
-
-    function closeInterestsModal() {
-      interestsModal.classList.add('hidden');
-      syncBodyScrollLock();
-    }
-
-    function maybeShowInterestsAfterLogin() {
-      if (!currentUser?.email) return;
-      if (Array.isArray(userInterestsMap[currentUser.email])) return;
-      openInterestsModal();
-    }
-
-    document.getElementById('closeInterestsModal').addEventListener('click', closeInterestsModal);
-    document.getElementById('skipInterestsBtn').addEventListener('click', () => {
-      if (currentUser?.email) {
-        userInterestsMap[currentUser.email] = [];
-        saveUserInterestsMap();
-      }
-      closeInterestsModal();
-      maybePromptNotificationsAfterLogin();
-    });
-    document.getElementById('saveInterestsBtn').addEventListener('click', () => {
-      const chosen = Array.from(selectedInterests);
-      if (currentUser?.email) {
-        userInterestsMap[currentUser.email] = chosen;
-        saveUserInterestsMap();
-      }
-      closeInterestsModal();
-      if (chosen.length === 1 && CATEGORIES.includes(chosen[0])) {
-        activeCategory = chosen[0];
-        renderFilters();
-        renderPosts();
-      }
-      showToast(chosen.length ? 'Préférences enregistrées !' : 'Choix enregistrés.', 'success');
-      maybePromptNotificationsAfterLogin();
-    });
-    interestsModal.addEventListener('click', (e) => {
-      if (e.target === interestsModal) closeInterestsModal();
-    });
-
-    function updateAuthUI() {
-      const area = document.getElementById('authArea');
-      if (currentUser) {
-        const initials = currentUser.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
-        area.innerHTML = `
-          <div class="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-2xl bg-white/90 border border-slate-200">
-            <button id="openProfileBtn" type="button" title="Voir mon profil" class="flex items-center gap-2 text-left hover:opacity-85 transition cursor-pointer">
-              <div class="w-7 h-7 rounded-xl bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">${escapeHtml(initials)}</div>
-              <span class="hidden md:inline text-xs font-bold text-slate-800 max-w-[110px] truncate">${escapeHtml(currentUser.name)}</span>
-            </button>
-            <button id="logoutBtn" type="button" title="Se déconnecter" class="px-2 py-1 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-100 hover:text-rose-600 transition cursor-pointer">
-              Sortir
-            </button>
-          </div>
-        `;
-        document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-          currentUser = null;
-          saveCurrentUser();
-          updateAuthUI();
-          if (selectedPostId) renderDetail(selectedPostId);
-          showToast('Tu es déconnecté.', 'info');
-        });
-      } else {
-        area.innerHTML = `
-          <button id="openAuthBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-slate-700 hover:text-blue-700 text-xs sm:text-sm font-bold transition cursor-pointer">
-            Connexion
-          </button>
-        `;
-        document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('login'));
-      }
-    }
-
-    function updateStats() {
-      const resolvedCount = posts.filter(p => p.status === 'Résolu').length;
-      const helpCount = posts.length - resolvedCount;
-      document.getElementById('resolvedCountDesktop').textContent = resolvedCount;
-      document.getElementById('resolvedCountMobile').textContent = resolvedCount;
-      document.getElementById('statTotalPosts').textContent = posts.length;
-      document.getElementById('tabHelpCount').textContent = helpCount;
-      document.getElementById('tabResolvedCount').textContent = resolvedCount;
-    }
-
-    function updateTabsUI() {
-      const helpBtn = document.getElementById('tabHelpRequests');
-      const resBtn = document.getElementById('tabResolvedRequests');
-      const helpCount = document.getElementById('tabHelpCount');
-      const resCount = document.getElementById('tabResolvedCount');
-
-      if (activeTab === 'help') {
-        helpBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm transition cursor-pointer';
-        helpCount.className = 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-white/20 text-white';
-        resBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100/80 transition cursor-pointer';
-        resCount.className = 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700';
-      } else {
-        resBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm transition cursor-pointer';
-        resCount.className = 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-white/20 text-white';
-        helpBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100/80 transition cursor-pointer';
-        helpCount.className = 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700';
-      }
-    }
-
-    function statusBadgeClass(status) {
-      if (status === 'Résolu') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      if (status === 'En cours') return 'bg-indigo-50 text-indigo-700 border-indigo-200';
-      return 'bg-blue-50 text-blue-700 border-blue-200';
-    }
-
-    function renderFilters() {
-      const catContainer = document.getElementById('categoryFilters');
-      catContainer.innerHTML = CATEGORIES.map(cat => {
-        const isActive = cat === activeCategory;
-        return `<button type="button" data-cat="${escapeHtml(cat)}" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-          isActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700'
-        }">${escapeHtml(cat)}</button>`;
-      }).join('');
-
-      catContainer.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeCategory = btn.dataset.cat;
-          renderFilters();
-          renderPosts();
-        });
-      });
-
-      const statusContainer = document.getElementById('statusFilters');
-      const availableStatuses = activeTab === 'help' ? ['Tous', 'Ouvert', 'En cours'] : ['Résolu'];
-      if (activeTab === 'help' && activeStatus === 'Résolu') activeStatus = 'Tous';
-      if (activeTab === 'resolved') activeStatus = 'Résolu';
-
-      statusContainer.innerHTML = availableStatuses.map(st => {
-        const isActive = st === activeStatus;
-        let activeClass = 'bg-blue-600 text-white shadow-sm';
-        if (st === 'Résolu') activeClass = 'bg-emerald-600 text-white shadow-sm';
-        if (st === 'En cours') activeClass = 'bg-indigo-600 text-white shadow-sm';
-        return `<button type="button" data-status="${escapeHtml(st)}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-          isActive ? activeClass : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-        }">${escapeHtml(st)}</button>`;
-      }).join('');
-
-      statusContainer.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeStatus = btn.dataset.status;
-          renderFilters();
-          renderPosts();
-        });
-      });
-    }
-
-    function renderPosts() {
-      const grid = document.getElementById('postsGrid');
-      const empty = document.getElementById('emptyState');
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = posts.filter(post => {
-        const matchTab = q ? true : (activeTab === 'resolved' ? post.status === 'Résolu' : post.status !== 'Résolu');
-        const matchCat = activeCategory === 'Toutes' || post.category === activeCategory;
-        const matchStatus = activeStatus === 'Tous' || post.status === activeStatus;
-        const matchQuery = !q ||
-          post.title.toLowerCase().includes(q) ||
-          (post.brand || '').toLowerCase().includes(q) ||
-          post.category.toLowerCase().includes(q) ||
-          post.description.toLowerCase().includes(q);
-        return matchTab && matchCat && matchStatus && matchQuery;
-      });
-
-      if (sortOrder === 'oldest') {
-        filtered.reverse();
-      }
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-
-      empty.classList.add('hidden');
-      grid.innerHTML = filtered.map(post => `
-        <article data-id="${escapeHtml(post.id)}" class="post-card glass-card border border-white rounded-2xl overflow-hidden soft-shadow card-hover flex flex-col cursor-pointer">
-          <div class="aspect-square w-full overflow-hidden bg-slate-100 relative">
-            ${renderPostImage(post)}
-            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-md ${statusBadgeClass(post.status)}">
-              ${escapeHtml(post.status)}
-            </span>
-            <span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-full bg-slate-900/70 text-white text-[10px] font-semibold backdrop-blur-sm">
-              ${escapeHtml(post.category)}
-            </span>
-          </div>
-          <div class="p-3 flex flex-col flex-1 gap-1.5">
-            <h3 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">${escapeHtml(post.title)}</h3>
-            <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">${escapeHtml(post.description)}</p>
-            <div class="mt-auto pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-              <div class="min-w-0">
-                <div class="font-semibold text-slate-700 truncate">${escapeHtml(post.author)}</div>
-                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(post.createdAt)}</div>
-              </div>
-              <span class="shrink-0 font-bold text-blue-600">${post.replies.length} rép.</span>
-            </div>
-          </div>
-        </article>
-      `).join('');
-
-      grid.querySelectorAll('.post-card').forEach(card => {
-        card.addEventListener('click', () => {
-          selectedPostId = card.dataset.id;
-          document.getElementById('feedView').classList.add('hidden');
-          document.getElementById('detailView').classList.remove('hidden');
-          renderDetail(selectedPostId);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      });
-    }
-
-    function renderDetail(postId) {
-      const post = posts.find(p => p.id === postId);
-      if (!post) return;
-      const isAuthor = !!(currentUser && post.authorEmail && currentUser.email === post.authorEmail);
-      const sortedReplies = [...post.replies].sort((a, b) => {
-        if (a.isSolution !== b.isSolution) return a.isSolution ? -1 : 1;
-        return b.votes - a.votes;
-      });
-
-      document.getElementById('detailContent').innerHTML = `
-        <div class="glass-card border border-white rounded-3xl p-6 sm:p-8 soft-shadow">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div class="md:col-span-5">
-              <div class="aspect-square w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
-                ${renderPostImage(post)}
-              </div>
-            </div>
-            <div class="md:col-span-7 flex flex-col gap-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-3 py-1 rounded-full text-xs font-bold border ${statusBadgeClass(post.status)}">${escapeHtml(post.status)}</span>
-                  <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(post.category)}</span>
-                  ${isAuthor ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">Ton annonce</span>` : ''}
-                </div>
-                ${isAuthor ? `
-                  <div class="flex items-center gap-1.5">
-                    <button id="editPostBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-bold transition cursor-pointer">Modifier</button>
-                    <button id="deletePostBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer">Supprimer</button>
-                  </div>
-                ` : ''}
-              </div>
-
-              <h1 class="text-2xl font-extrabold text-slate-900 leading-tight">${escapeHtml(post.title)}</h1>
-              ${post.brand ? `<p class="text-xs font-bold text-blue-600">Modèle : ${escapeHtml(post.brand)}</p>` : ''}
-              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(post.description)}</p>
-
-              <div class="mt-auto pt-4 border-t border-slate-100 text-xs text-slate-500">
-                Posté par <strong class="text-slate-800">${escapeHtml(post.author)}</strong> · ${escapeHtml(post.createdAt)}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-6 glass-card border border-white rounded-3xl p-6 sm:p-8 soft-shadow space-y-5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-extrabold text-slate-900">
-              Réponses de la communauté
-              <span class="ml-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">${post.replies.length}</span>
-            </h2>
-          </div>
-
-          <div class="space-y-3">
-            ${sortedReplies.length === 0 ? `
-              <div class="text-center py-6 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-sm text-slate-500">
-                Aucune réponse pour le moment. Sois le premier à aider ${escapeHtml(post.author)} !
-              </div>
-            ` : sortedReplies.map(reply => {
-              const hasVoted = userVotes.includes(reply.id);
-              const children = Array.isArray(reply.children) ? reply.children : [];
-              return `
-                <div class="p-4 rounded-2xl border ${reply.isSolution ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200/80'} space-y-3">
-                  ${reply.isSolution ? `
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
-                      ✓ Solution validée par l'auteur
-                    </div>
-                  ` : ''}
-                  <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(reply.text)}</p>
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                    <span class="text-xs text-slate-500">
-                      <strong class="text-slate-800">${escapeHtml(reply.author)}</strong> · ${escapeHtml(reply.createdAt)}
-                    </span>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        data-vote="${escapeHtml(reply.id)}"
-                        class="vote-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                          hasVoted
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700'
-                        }"
-                      >
-                        👍 Utile ${hasVoted ? '✓' : ''} (${reply.votes})
-                      </button>
-                      <button
-                        type="button"
-                        data-reply-to="${escapeHtml(reply.id)}"
-                        class="reply-to-btn px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition cursor-pointer"
-                      >
-                        Répondre
-                      </button>
-                      ${isAuthor && !reply.isSolution ? `
-                        <button
-                          type="button"
-                          data-sol="${escapeHtml(reply.id)}"
-                          class="sol-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer"
-                        >
-                          Marquer comme solution
-                        </button>
-                      ` : ''}
-                      ${isAuthor ? `
-                        <button
-                          type="button"
-                          data-del-reply="${escapeHtml(reply.id)}"
-                          class="del-reply-btn px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer"
-                          title="Supprimer cette réponse"
-                        >
-                          Supprimer
-                        </button>
-                      ` : ''}
-                    </div>
-                  </div>
-
-                  <div class="pl-4 sm:pl-6 border-l-2 border-blue-100 space-y-2 pt-1">
-                    ${children.map(child => `
-                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
-                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(child.text)}</p>
-                        <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                          <span><strong class="text-slate-800">${escapeHtml(child.author)}</strong> · ${escapeHtml(child.createdAt)}</span>
-                          ${isAuthor ? `
-                            <button
-                              type="button"
-                              data-del-child-parent="${escapeHtml(reply.id)}"
-                              data-del-child-id="${escapeHtml(child.id)}"
-                              class="del-child-btn text-rose-600 hover:underline font-semibold cursor-pointer"
-                            >
-                              Supprimer
-                            </button>
-                          ` : ''}
-                        </div>
-                      </div>
-                    `).join('')}
-
-                    <form data-child-form="${escapeHtml(reply.id)}" class="child-reply-form hidden pt-1 space-y-2">
-                      <textarea
-                        rows="2"
-                        required
-                        placeholder="Répondre à ${escapeHtml(reply.author)}..."
-                        class="w-full px-3 py-2 text-[16px] sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"
-                      ></textarea>
-                      <div class="flex items-center justify-end gap-2">
-                        <button type="button" data-cancel-child="${escapeHtml(reply.id)}" class="cancel-child-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">
-                          Annuler
-                        </button>
-                        <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
-                          Envoyer
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <form id="replyForm" class="pt-3 border-t border-slate-100 space-y-3">
-            <label for="replyInput" class="block text-xs font-bold text-slate-700">Proposer une piste de réparation</label>
-            <textarea
-              id="replyInput"
-              rows="3"
-              required
-              placeholder="Partage un diagnostic, une vérification simple ou une pièce à tester..."
-              class="w-full px-3.5 py-2.5 text-[16px] sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"
-            ></textarea>
-            <div class="flex justify-end">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
-                Publier la réponse
-              </button>
-            </div>
-          </form>
-        </div>
-      `;
-
-      document.querySelectorAll('.vote-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const replyId = btn.dataset.vote;
-          const reply = post.replies.find(x => x.id === replyId);
-          if (!reply) return;
-          const idx = userVotes.indexOf(replyId);
-          if (idx === -1) {
-            userVotes.push(replyId);
-            reply.votes += 1;
-          } else {
-            userVotes.splice(idx, 1);
-            reply.votes = Math.max(0, reply.votes - 1);
-          }
-          saveUserVotes();
-          savePosts();
-          sbUpsertReply(post.id, reply, null);
-          renderDetail(post.id);
-        });
-      });
-
-      document.querySelectorAll('.sol-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!isAuthor) return;
-          const replyId = btn.dataset.sol;
-          post.replies.forEach(x => {
-            x.isSolution = x.id === replyId;
-            sbUpsertReply(post.id, x, null);
-          });
-          post.status = 'Résolu';
-          savePosts();
-          sbUpsertPost(post);
-          updateStats();
-          renderDetail(post.id);
-          renderPosts();
-          showToast('Solution validée ! L’annonce passe en Résolu.', 'success');
-          sendLocalNotification("Panne résolue !", `Une solution a été validée sur « ${post.title} ».`, post.id);
-        });
-      });
-
-      document.querySelectorAll('.reply-to-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!currentUser) {
-            openAuthModal('login');
-            showToast('Connecte-toi pour répondre à une réponse.', 'info');
-            return;
-          }
-          const replyId = btn.dataset.replyTo;
-          const form = document.querySelector(`.child-reply-form[data-child-form="${replyId}"]`);
-          if (!form) return;
-          document.querySelectorAll('.child-reply-form').forEach(f => {
-            if (f !== form) f.classList.add('hidden');
-          });
-          form.classList.toggle('hidden');
-          if (!form.classList.contains('hidden')) {
-            const ta = form.querySelector('textarea');
-            if (ta) ta.focus();
-          }
-        });
-      });
-
-      document.querySelectorAll('.cancel-child-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const replyId = btn.dataset.cancelChild;
-          const form = document.querySelector(`.child-reply-form[data-child-form="${replyId}"]`);
-          if (form) {
-            form.reset();
-            form.classList.add('hidden');
-          }
-        });
-      });
-
-      document.querySelectorAll('.child-reply-form').forEach(form => {
-        form.addEventListener('submit', e => {
-          e.preventDefault();
-          if (!currentUser) {
-            openAuthModal('login');
-            showToast('Connecte-toi pour répondre.', 'info');
-            return;
-          }
-          const replyId = form.dataset.childForm;
-          const parentReply = post.replies.find(x => x.id === replyId);
-          if (!parentReply) return;
-          const ta = form.querySelector('textarea');
-          const text = ta ? ta.value.trim() : '';
-          if (!text) return;
-          if (containsInappropriateLanguage(text)) {
-            showToast('Message bloqué : merci de rester respectueux et d’éviter les insultes.', 'error');
-            return;
-          }
-          if (!Array.isArray(parentReply.children)) parentReply.children = [];
-          const newChild = {
-            id: 'c' + Date.now(),
-            author: currentUser.name,
-            authorEmail: currentUser.email,
-            text,
-            createdAt: formatDateTime()
-          };
-          parentReply.children.push(newChild);
-          if (post.status === 'Ouvert') post.status = 'En cours';
-          savePosts();
-          sbUpsertReply(post.id, newChild, parentReply.id);
-          sbUpsertPost(post);
-          updateStats();
-          renderDetail(post.id);
-          renderPosts();
-          showToast('Réponse ajoutée au fil !', 'success');
-          sendLocalNotification("Nouvelle sous-réponse", `${currentUser.name} a répondu sur « ${post.title} ».`, post.id);
-        });
-      });
-
-      document.querySelectorAll('.del-child-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!isAuthor) return;
-          const parentReply = post.replies.find(x => x.id === btn.dataset.delChildParent);
-          if (!parentReply || !Array.isArray(parentReply.children)) return;
-          parentReply.children = parentReply.children.filter(c => c.id !== btn.dataset.delChildId);
-          savePosts();
-          sbDeleteReply(btn.dataset.delChildId);
-          updateStats();
-          renderDetail(post.id);
-          renderPosts();
-          showToast('Sous-réponse supprimée.', 'info');
-        });
-      });
-
-      document.querySelectorAll('.del-reply-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!isAuthor) return;
-          const replyId = btn.dataset.delReply;
-          const targetReply = post.replies.find(x => x.id === replyId);
-          const wasSolution = targetReply && targetReply.isSolution;
-
-          post.replies = post.replies.filter(x => x.id !== replyId);
-          userVotes = userVotes.filter(id => id !== replyId);
-          saveUserVotes();
-
-          if (wasSolution) {
-            post.status = post.replies.length > 0 ? 'En cours' : 'Ouvert';
-          } else if (post.status === 'En cours' && post.replies.length === 0) {
-            post.status = 'Ouvert';
-          }
-
-          savePosts();
-          sbDeleteReply(replyId);
-          sbUpsertPost(post);
-          updateStats();
-          renderDetail(post.id);
-          renderPosts();
-          showToast('Réponse supprimée.', 'info');
-        });
-      });
-
-      const editBtn = document.getElementById('editPostBtn');
-      if (editBtn) {
-        editBtn.addEventListener('click', () => {
-          if (!isAuthor) return;
-          openEditPostModal(post);
-        });
-      }
-
-      const deleteBtn = document.getElementById('deletePostBtn');
-      if (deleteBtn) {
-        deleteBtn.addEventListener('click', () => {
-          if (!isAuthor) return;
-          pendingDeletePostId = post.id;
-          document.getElementById('deleteConfirmModal').classList.remove('hidden');
-          syncBodyScrollLock();
-        });
-      }
-
-      document.getElementById('replyForm').addEventListener('submit', e => {
-        e.preventDefault();
-        if (!currentUser) {
-          openAuthModal('login');
-          showToast('Connecte-toi pour répondre à une annonce.', 'info');
-          return;
-        }
-        const text = document.getElementById('replyInput').value.trim();
-        if (!text) return;
-        if (containsInappropriateLanguage(text)) {
-          showToast('Message bloqué : merci de rester respectueux et d’éviter les insultes.', 'error');
-          return;
-        }
-        const newReply = {
-          id: 'r' + Date.now(),
-          author: currentUser.name,
-          authorEmail: currentUser.email,
-          text,
-          createdAt: formatDateTime(),
-          votes: 0,
-          isSolution: false,
-          children: []
-        };
-        post.replies.push(newReply);
-        if (post.status === 'Ouvert') post.status = 'En cours';
-        savePosts();
-        sbUpsertReply(post.id, newReply, null);
-        sbUpsertPost(post);
-        updateStats();
-        renderDetail(post.id);
-        renderPosts();
-        showToast('Ta réponse a été publiée !', 'success');
-        sendLocalNotification("Nouvelle réponse", `${currentUser.name} a répondu sur « ${post.title} ».`, post.id);
-      });
-    }
-
-    // =========================================================================
-    // MODALE AUTHENTIFICATION : GOOGLE (GMAIL) + CAPTCHA CLOUDFLARE TURNSTILE
-    // =========================================================================
-    const GOOGLE_CLIENT_ID = '731806392243-kmklpfn7vtsa5iarh199tgvpl6hr8vh3.apps.googleusercontent.com';
-    const TURNSTILE_SITE_KEY = 'YOUR_TURNSTILE_SITE_KEY';
-
-    const authModalEl = document.getElementById('authModal');
-    const authFormEl = document.getElementById('authForm');
-    let turnstileWidgetId = null;
-    let turnstileToken = '';
-    let googleInitialized = false;
-
-    function isGoogleConfigured() {
-      return GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID';
-    }
-
-    function isTurnstileConfigured() {
-      return TURNSTILE_SITE_KEY && TURNSTILE_SITE_KEY !== 'YOUR_TURNSTILE_SITE_KEY';
-    }
-
-    function decodeJwtPayload(token) {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
-      );
-      return JSON.parse(jsonPayload);
-    }
-
-    function handlePostLoginFlow() {
-      if (currentUser?.email && !Array.isArray(userInterestsMap[currentUser.email])) {
-        openInterestsModal();
-      } else {
-        maybePromptNotificationsAfterLogin();
-      }
-    }
-
-    function handleGoogleCredential(response) {
-      try {
-        const payload = decodeJwtPayload(response.credential);
-        const email = (payload.email || '').toLowerCase();
-        const name = payload.name || email.split('@')[0] || 'Membre Google';
-        const existing = users.find(u => u.email === email);
-        const createdAt = existing ? existing.createdAt : formatDateTime();
-        if (!existing) {
-          users.push({ name, email, password: '', provider: 'google', verified: true, createdAt });
-          saveUsers();
-        }
-        currentUser = { name, email, provider: 'google', createdAt };
-        saveCurrentUser();
-        updateAuthUI();
-        closeAuthModal();
-        showToast(`Connecté avec Google (${name}) !`, 'success');
-        handlePostLoginFlow();
-        if (selectedPostId) renderDetail(selectedPostId);
-      } catch (err) {
-        showAuthError('Impossible de valider la connexion Google. Réessaie.');
-      }
-    }
-
-    function initGoogleSignIn() {
-      const container = document.getElementById('googleBtnContainer');
-      const fallbackBtn = document.getElementById('googleFallbackBtn');
-      if (!isGoogleConfigured()) {
-        container.classList.add('hidden');
-        fallbackBtn.classList.remove('hidden');
-        return;
-      }
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        if (!googleInitialized) {
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: handleGoogleCredential
-          });
-          googleInitialized = true;
-        }
-        container.innerHTML = '';
-        container.classList.remove('hidden');
-        fallbackBtn.classList.add('hidden');
-        window.google.accounts.id.renderButton(container, {
-          theme: 'outline',
-          size: 'large',
-          text: 'continue_with',
-          shape: 'pill',
-          width: 320
-        });
-      } else {
-        container.classList.add('hidden');
-        fallbackBtn.classList.remove('hidden');
-      }
-    }
-
-    function initTurnstileCaptcha() {
-      const container = document.getElementById('turnstileContainer');
-      const fallbackWrap = document.getElementById('fallbackCaptchaWrap');
-      const fallbackCheck = document.getElementById('fallbackCaptchaCheck');
-      turnstileToken = '';
-      if (fallbackCheck) fallbackCheck.checked = false;
-
-      if (!isTurnstileConfigured()) {
-        container.classList.add('hidden');
-        fallbackWrap.classList.remove('hidden');
-        return;
-      }
-
-      fallbackWrap.classList.add('hidden');
-      container.classList.remove('hidden');
-      if (window.turnstile) {
-        if (turnstileWidgetId !== null) {
-          try { window.turnstile.reset(turnstileWidgetId); } catch {}
-        } else {
-          turnstileWidgetId = window.turnstile.render(container, {
-            sitekey: TURNSTILE_SITE_KEY,
-            callback: (token) => { turnstileToken = token; },
-            'expired-callback': () => { turnstileToken = ''; }
-          });
-        }
-      }
-    }
-
-    function openAuthModal(mode = 'register') {
-      authMode = mode;
-      const isReg = mode === 'register';
-      document.getElementById('authModalTitle').textContent = isReg ? 'Créer un compte' : 'Connexion';
-      document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
-      document.getElementById('authName').required = isReg;
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Créer mon compte' : 'Se connecter';
-      document.getElementById('authTabRegister').className = isReg
-        ? 'py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer'
-        : 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-      document.getElementById('authTabLogin').className = !isReg
-        ? 'py-2 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition cursor-pointer'
-        : 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-      document.getElementById('authError').classList.add('hidden');
-      authModalEl.classList.remove('hidden');
-      syncBodyScrollLock();
-      initGoogleSignIn();
-      initTurnstileCaptcha();
-    }
-
-    function closeAuthModal() {
-      authModalEl.classList.add('hidden');
-      syncBodyScrollLock();
-    }
-
-    function showAuthError(msg) {
-      const el = document.getElementById('authError');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-    }
-
-    document.getElementById('googleFallbackBtn').addEventListener('click', () => {
-      if (!isGoogleConfigured()) {
-        showAuthError("Mode test : ajoute ton Client ID Google dans GOOGLE_CLIENT_ID pour activer la vraie connexion Gmail.");
-        return;
-      }
-      initGoogleSignIn();
-    });
-
-    document.getElementById('authTabRegister').addEventListener('click', () => openAuthModal('register'));
-    document.getElementById('authTabLogin').addEventListener('click', () => openAuthModal('login'));
-    document.getElementById('closeAuthModal').addEventListener('click', closeAuthModal);
-    authModalEl.addEventListener('click', (e) => {
-      if (e.target === authModalEl) closeAuthModal();
-    });
-
-    authFormEl.addEventListener('submit', e => {
-      e.preventDefault();
-      if (document.getElementById('authWebsite').value.trim() !== '') {
-        return;
-      }
-      if (isTurnstileConfigured()) {
-        if (!turnstileToken) {
-          return showAuthError('Merci de valider le captcha « Je ne suis pas un robot ».');
-        }
-      } else {
-        if (!document.getElementById('fallbackCaptchaCheck').checked) {
-          return showAuthError('Merci de cocher « Je ne suis pas un robot ».');
-        }
-      }
-
-      const email = document.getElementById('authEmail').value.trim().toLowerCase();
-      const password = document.getElementById('authPassword').value;
-      const name = document.getElementById('authName').value.trim();
-
-      if (authMode === 'register') {
-        if (!name) return showAuthError('Indique ton nom ou pseudo.');
-        if (users.some(u => u.email === email)) return showAuthError('Un compte existe déjà avec cet e-mail.');
-        const createdAt = formatDateTime();
-        const newUser = { name, email, password, createdAt };
-        users.push(newUser);
-        saveUsers();
-        currentUser = { name, email, createdAt };
-        saveCurrentUser();
-        updateAuthUI();
-        closeAuthModal();
-        showToast(`Bienvenue ${name} !`, 'success');
-        handlePostLoginFlow();
-      } else {
-        const found = users.find(u => u.email === email && u.password === password);
-        if (!found) return showAuthError('E-mail ou mot de passe incorrect.');
-        const createdAt = found.createdAt || 'Date non renseignée';
-        currentUser = { name: found.name, email: found.email, createdAt };
-        saveCurrentUser();
-        updateAuthUI();
-        closeAuthModal();
-        showToast(`Bon retour ${found.name} !`, 'success');
-        handlePostLoginFlow();
-      }
-      if (selectedPostId) renderDetail(selectedPostId);
-    });
-
-    // =========================================================================
-    // MODALE PROFIL UTILISATEUR
-    // =========================================================================
-    const profileModal = document.getElementById('profileModal');
-
-    function openProfileModal() {
-      if (!currentUser) return;
-      const storedUser = users.find(u => u.email === currentUser.email);
-      const createdAt = (storedUser && storedUser.createdAt) || currentUser.createdAt || 'Date non renseignée';
-      const userPosts = posts.filter(p => p.authorEmail === currentUser.email);
-      const userResolvedPosts = userPosts.filter(p => p.status === 'Résolu').length;
-      const initials = currentUser.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
-      const myInterests = Array.isArray(userInterestsMap[currentUser.email]) ? userInterestsMap[currentUser.email] : [];
-
-      document.getElementById('profileModalBody').innerHTML = `
-        <div class="flex items-center gap-3.5">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-lg font-extrabold flex items-center justify-center shadow-md shadow-blue-500/20">
-            ${escapeHtml(initials)}
-          </div>
-          <div class="min-w-0">
-            <div class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(currentUser.name)}</div>
-            <div class="text-xs text-slate-500 truncate">${escapeHtml(currentUser.email)}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Compte créé le ${escapeHtml(createdAt)}</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200/70 text-center">
-            <div class="text-2xl font-extrabold text-blue-700">${userPosts.length}</div>
-            <div class="text-xs font-semibold text-blue-900/80 mt-0.5">Annonces postées</div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 text-center">
-            <div class="text-2xl font-extrabold text-emerald-700">${userResolvedPosts}</div>
-            <div class="text-xs font-semibold text-emerald-900/80 mt-0.5">Annonces résolues</div>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">Mes domaines favoris</span>
-            <button id="editInterestsBtn" type="button" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">Modifier</button>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            ${myInterests.length > 0
-              ? myInterests.map(i => `<span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-700">${escapeHtml(i)}</span>`).join('')
-              : `<span class="text-[11px] text-slate-400">Aucun domaine sélectionné</span>`
-            }
-          </div>
-        </div>
-      `;
-      document.getElementById('editInterestsBtn').addEventListener('click', () => {
-        closeProfileModal();
-        openInterestsModal();
-      });
-      profileModal.classList.remove('hidden');
-      syncBodyScrollLock();
-    }
-
-    function closeProfileModal() {
-      profileModal.classList.add('hidden');
-      syncBodyScrollLock();
-    }
-
-    document.getElementById('closeProfileModal').addEventListener('click', closeProfileModal);
-    profileModal.addEventListener('click', (e) => {
-      if (e.target === profileModal) closeProfileModal();
-    });
-
-    // =========================================================================
-    // MODALE NOUVELLE ANNONCE & CADRAGE PHOTO
-    // =========================================================================
-    const newPostModal = document.getElementById('newPostModal');
-    const postModalTitle = newPostModal.querySelector('h2');
-    const postModalSubmitBtn = document.querySelector('#newPostForm button[type="submit"]');
-    const postImagePreview = document.getElementById('postImagePreview');
-    const fitCoverBtn = document.getElementById('fitCoverBtn');
-    const fitContainBtn = document.getElementById('fitContainBtn');
-    const cropYSlider = document.getElementById('cropYSlider');
-    const cropYValue = document.getElementById('cropYValue');
-    const cropYControl = document.getElementById('cropYControl');
-
-    function closeNewPostModal() {
-      editingPostId = null;
-      newPostModal.classList.add('hidden');
-      syncBodyScrollLock();
-    }
-
-    const categorySelectInput = document.getElementById('postCategory');
-    const categorySelectBtn = document.getElementById('categorySelectBtn');
-    const categorySelectLabel = document.getElementById('categorySelectLabel');
-    const categorySelectMenu = document.getElementById('categorySelectMenu');
-    const categorySelectChevron = document.getElementById('categorySelectChevron');
-
-    function setSelectedCategory(val) {
-      categorySelectInput.value = val;
-      categorySelectLabel.textContent = val;
-      categorySelectMenu.querySelectorAll('.cat-option').forEach(opt => {
-        const isActive = opt.dataset.value === val;
-        opt.className = isActive
-          ? 'cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between bg-blue-50 text-blue-700 font-semibold transition cursor-pointer'
-          : 'cat-option w-full px-3 py-2 rounded-xl text-sm text-left flex items-center justify-between text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 font-medium transition cursor-pointer';
-        opt.querySelector('.cat-check').classList.toggle('hidden', !isActive);
-      });
-    }
-
-    function closeCategoryMenu() {
-      categorySelectMenu.classList.add('hidden');
-      categorySelectChevron.classList.remove('rotate-180');
-    }
-
-    categorySelectBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isHidden = categorySelectMenu.classList.toggle('hidden');
-      categorySelectChevron.classList.toggle('rotate-180', !isHidden);
-    });
-
-    categorySelectMenu.querySelectorAll('.cat-option').forEach(opt => {
-      opt.addEventListener('click', () => {
-        setSelectedCategory(opt.dataset.value);
-        closeCategoryMenu();
-      });
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!document.getElementById('customCategorySelect').contains(e.target)) {
-        closeCategoryMenu();
-      }
-    });
-
-    const AI_WORKER_URL = '';
-
-    const AI_LOCAL_QUESTIONS = {
-      'Électroménager': [
-        'Y a-t-il un voyant allumé, un écran ou un code erreur ?',
-        'Entends-tu un bruit inhabituel (bip, clic, moteur qui force) ?',
-        'As-tu déjà débranché l’appareil ou vérifié le filtre / fusible ?'
-      ],
-      'Téléphone / PC': [
-        'Est-ce arrivé après une chute, de l’eau ou une mise à jour ?',
-        'Est-ce qu’il s’allume ou vibre encore quand tu le branches ?',
-        'As-tu déjà testé un autre câble ou chargeur ?'
-      ],
-      'Auto / Vélo': [
-        'La panne arrive à froid, à chaud ou tout le temps ?',
-        'Y a-t-il un voyant, un jeu mécanique ou un bruit particulier ?',
-        'As-tu déjà repéré une pièce usée, desserrée ou qui fuit ?'
-      ],
-      'Bricolage': [
-        'S’agit-il d’un outil électrique, sur batterie ou manuel ?',
-        'La panne est-elle apparue brusquement ou petit à petit ?',
-        'As-tu déjà ouvert ou nettoyé la zone concernée ?'
-      ],
-      'Autre': [
-        'Quels signes vois-tu ou entends-tu exactement ?',
-        'Quand et comment la panne a-t-elle commencé ?',
-        'Qu’as-tu déjà essayé pour vérifier le problème ?'
-      ]
-    };
-
-    const aiImproveDescBtn = document.getElementById('aiImproveDescBtn');
-    const aiHelperPanel = document.getElementById('aiHelperPanel');
-    const aiHelperSubtitle = document.getElementById('aiHelperSubtitle');
-    const aiQuestionsList = document.getElementById('aiQuestionsList');
-    const aiCloseHelperBtn = document.getElementById('aiCloseHelperBtn');
-    const aiCancelHelperBtn = document.getElementById('aiCancelHelperBtn');
-    const aiApplyAnswersBtn = document.getElementById('aiApplyAnswersBtn');
-    let currentAiQuestions = [];
-
-    function hideAiHelper() {
-      aiHelperPanel.classList.add('hidden');
-      aiQuestionsList.innerHTML = '';
-      currentAiQuestions = [];
-    }
-
-    function renderAiQuestions(questions, isRemote = false) {
-      currentAiQuestions = questions;
-      aiHelperSubtitle.textContent = isRemote
-        ? 'Questions personnalisées par l’IA selon ton appareil.'
-        : 'Réponds en quelques mots, on structure la description automatiquement.';
-      aiQuestionsList.innerHTML = questions.map((q, idx) => `
-        <div class="space-y-1">
-          <label class="block text-[11px] font-bold text-slate-700">${escapeHtml(q)}</label>
-          <input
-            type="text"
-            data-ai-q="${idx}"
-            placeholder="Ta réponse (ou laisse vide)..."
-            class="w-full px-3 py-2 text-[14px] sm:text-xs bg-white border border-blue-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500"
-          />
-        </div>
-      `).join('');
-      aiHelperPanel.classList.remove('hidden');
-      const firstInput = aiQuestionsList.querySelector('input');
-      if (firstInput) firstInput.focus();
-    }
-
-    aiImproveDescBtn.addEventListener('click', async () => {
-      const category = document.getElementById('postCategory').value || 'Autre';
-      const brand = document.getElementById('postBrand').value.trim();
-      const desc = document.getElementById('postDescription').value.trim();
-
-      if (AI_WORKER_URL) {
-        aiImproveDescBtn.disabled = true;
-        const prevHtml = aiImproveDescBtn.innerHTML;
-        aiImproveDescBtn.innerHTML = '<span>⏳</span><span>Analyse...</span>';
-        try {
-          const res = await fetch(AI_WORKER_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ category, brand, description: desc })
-          });
-          const data = await res.json();
-          if (Array.isArray(data.questions) && data.questions.length > 0) {
-            renderAiQuestions(data.questions.slice(0, 3), true);
-            return;
-          }
-        } catch (err) {
-          showToast('IA indisponible, passage aux questions rapides.', 'info');
-        } finally {
-          aiImproveDescBtn.disabled = false;
-          aiImproveDescBtn.innerHTML = prevHtml;
-        }
-      }
-
-      const fallbackQuestions = AI_LOCAL_QUESTIONS[category] || AI_LOCAL_QUESTIONS['Autre'];
-      renderAiQuestions(fallbackQuestions, false);
-    });
-
-    aiCloseHelperBtn.addEventListener('click', hideAiHelper);
-    aiCancelHelperBtn.addEventListener('click', hideAiHelper);
-
-    aiApplyAnswersBtn.addEventListener('click', () => {
-      const descEl = document.getElementById('postDescription');
-      const baseDesc = descEl.value.trim();
-      const details = [];
-
-      currentAiQuestions.forEach((q, idx) => {
-        const input = aiQuestionsList.querySelector(`input[data-ai-q="${idx}"]`);
-        const val = input ? input.value.trim() : '';
-        if (val) {
-          details.push(`- ${q} : ${val}`);
-        }
-      });
-
-      if (details.length === 0) {
-        showToast('Réponds à au moins une question pour compléter la description.', 'info');
-        return;
-      }
-
-      const block = details.join('\n');
-      descEl.value = baseDesc ? `${baseDesc}\n\nPrécisions :\n${block}` : `Précisions :\n${block}`;
-      hideAiHelper();
-      showToast('Description complétée !', 'success');
-    });
-
-    function updatePreviewFraming() {
-      postImagePreview.className = newPostImageFit === 'contain'
-        ? 'w-full h-full object-contain bg-slate-100'
-        : 'w-full h-full object-cover';
-      postImagePreview.style.objectPosition = `50% ${newPostImagePosY}%`;
-      cropYControl.classList.toggle('hidden', newPostImageFit === 'contain');
-      fitCoverBtn.className = newPostImageFit === 'cover'
-        ? 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition cursor-pointer'
-        : 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 transition cursor-pointer';
-      fitContainBtn.className = newPostImageFit === 'contain'
-        ? 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition cursor-pointer'
-        : 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 transition cursor-pointer';
-    }
-
-    fitCoverBtn.addEventListener('click', () => { newPostImageFit = 'cover'; updatePreviewFraming(); });
-    fitContainBtn.addEventListener('click', () => { newPostImageFit = 'contain'; updatePreviewFraming(); });
-    cropYSlider.addEventListener('input', e => {
-      newPostImagePosY = Number(e.target.value);
-      cropYValue.textContent = `${newPostImagePosY}%`;
-      updatePreviewFraming();
-    });
-
-    document.getElementById('postImageInput').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        newPostImageData = ev.target.result;
-        postImagePreview.src = newPostImageData;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById('openNewPostBtn').addEventListener('click', () => {
-      if (!currentUser) {
-        openAuthModal('register');
-        showToast('Crée un compte ou connecte-toi pour poster une panne.', 'info');
-        return;
-      }
-      editingPostId = null;
-      postModalTitle.textContent = 'Poster une panne';
-      postModalSubmitBtn.textContent = "Publier l'annonce";
-      document.getElementById('newPostForm').reset();
-      setSelectedCategory('Électroménager');
-      closeCategoryMenu();
-      hideAiHelper();
-      newPostImageData = 'https://placehold.co/600x600/e0f2fe/1d4ed8?text=Photo+Objet';
-      postImagePreview.src = newPostImageData;
-      newPostImageFit = 'cover';
-      newPostImagePosY = 50;
-      cropYSlider.value = 50;
-      cropYValue.textContent = '50%';
-      updatePreviewFraming();
-      newPostModal.classList.remove('hidden');
-      document.getElementById('newPostForm').scrollTop = 0;
-      syncBodyScrollLock();
-    });
-
-    function openEditPostModal(post) {
-      editingPostId = post.id;
-      postModalTitle.textContent = "Modifier l'annonce";
-      postModalSubmitBtn.textContent = 'Enregistrer les modifications';
-      document.getElementById('postTitle').value = post.title;
-      document.getElementById('postBrand').value = post.brand || '';
-      document.getElementById('postDescription').value = post.description;
-      setSelectedCategory(post.category);
-      closeCategoryMenu();
-      newPostImageData = post.image;
-      postImagePreview.src = post.image;
-      newPostImageFit = post.imageFit || 'cover';
-      newPostImagePosY = typeof post.imagePosY === 'number' ? post.imagePosY : 50;
-      cropYSlider.value = newPostImagePosY;
-      cropYValue.textContent = `${newPostImagePosY}%`;
-      updatePreviewFraming();
-      newPostModal.classList.remove('hidden');
-      document.getElementById('newPostForm').scrollTop = 0;
-      syncBodyScrollLock();
-    }
-
-    document.getElementById('closeNewPostModal').addEventListener('click', closeNewPostModal);
-    document.getElementById('cancelNewPostBtn').addEventListener('click', closeNewPostModal);
-    newPostModal.addEventListener('click', (e) => {
-      if (e.target === newPostModal) closeNewPostModal();
-    });
-
-    document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
-      pendingDeletePostId = null;
-      document.getElementById('deleteConfirmModal').classList.add('hidden');
-      syncBodyScrollLock();
-    });
-
-    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-      if (!pendingDeletePostId) return;
-      sbDeletePost(pendingDeletePostId);
-      posts = posts.filter(p => p.id !== pendingDeletePostId);
-      savePosts();
-      pendingDeletePostId = null;
-      selectedPostId = null;
-      document.getElementById('deleteConfirmModal').classList.add('hidden');
-      syncBodyScrollLock();
-      document.getElementById('detailView').classList.add('hidden');
-      document.getElementById('feedView').classList.remove('hidden');
-      updateStats();
-      renderPosts();
-      showToast('Annonce supprimée.', 'info');
-    });
-
-    document.getElementById('newPostForm').addEventListener('submit', e => {
-      e.preventDefault();
-      if (!currentUser) return openAuthModal('login');
-      const formTitle = document.getElementById('postTitle').value.trim();
-      const formBrand = document.getElementById('postBrand').value.trim();
-      const formDesc = document.getElementById('postDescription').value.trim();
-      if (containsInappropriateLanguage(`${formTitle} ${formBrand} ${formDesc}`)) {
-        showToast('Annonce bloquée : merci de rester respectueux et d’éviter les insultes.', 'error');
-        return;
-      }
-      if (editingPostId) {
-        const post = posts.find(p => p.id === editingPostId);
-        if (post && post.authorEmail === currentUser.email) {
-          post.title = formTitle;
-          post.category = document.getElementById('postCategory').value;
-          post.brand = formBrand;
-          post.description = formDesc;
-          post.image = newPostImageData;
-          post.imageFit = newPostImageFit;
-          post.imagePosY = newPostImagePosY;
-          savePosts();
-          sbUpsertPost(post);
-          renderDetail(post.id);
-          renderPosts();
-          showToast('Annonce mise à jour !', 'success');
-        }
-        closeNewPostModal();
-        return;
-      }
-      const newPost = {
-        id: 'p' + Date.now(),
-        title: formTitle,
-        category: document.getElementById('postCategory').value,
-        brand: formBrand,
-        description: formDesc,
-        author: currentUser.name,
-        authorEmail: currentUser.email,
-        createdAt: formatDateTime(),
-        status: 'Ouvert',
-        image: newPostImageData,
-        imageFit: newPostImageFit,
-        imagePosY: newPostImagePosY,
-        replies: []
-      };
-      posts.unshift(newPost);
-      savePosts();
-      sbUpsertPost(newPost);
-      closeNewPostModal();
-      activeTab = 'help';
-      activeStatus = 'Tous';
-      updateTabsUI();
-      renderFilters();
-      updateStats();
-      renderPosts();
-      showToast('Annonce publiée !', 'success');
-    });
-
-    const infoModal = document.getElementById('infoModal');
-    const ackInfoBtn = document.getElementById('ackInfoBtn');
-    const infoCountdownText = document.getElementById('infoCountdownText');
-    const closeInfoModalBtn = document.getElementById('closeInfoModal');
-    let infoTimer = null;
-    let infoRequiresAck = false;
-
-    function openInfoModal({ requireCountdown = false } = {}) {
-      infoRequiresAck = requireCountdown;
-      closeInfoModalBtn.classList.toggle('hidden', requireCountdown);
-      clearInterval(infoTimer);
-
-      if (requireCountdown) {
-        let remaining = 3;
-        ackInfoBtn.disabled = true;
-        ackInfoBtn.className = 'px-5 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-sm font-bold transition cursor-not-allowed';
-        ackInfoBtn.textContent = `Compris (${remaining}s)`;
-        infoCountdownText.textContent = `Lecture obligatoire : ${remaining}s`;
-
-        infoTimer = setInterval(() => {
-          remaining -= 1;
-          if (remaining > 0) {
-            ackInfoBtn.textContent = `Compris (${remaining}s)`;
-            infoCountdownText.textContent = `Lecture obligatoire : ${remaining}s`;
-          } else {
-            clearInterval(infoTimer);
-            ackInfoBtn.disabled = false;
-            ackInfoBtn.className = 'px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold transition cursor-pointer';
-            ackInfoBtn.textContent = 'Compris';
-            infoCountdownText.textContent = 'Tu peux maintenant accéder au site';
-          }
-        }, 1000);
-      } else {
-        ackInfoBtn.disabled = false;
-        ackInfoBtn.className = 'px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold transition cursor-pointer';
-        ackInfoBtn.textContent = 'Compris';
-        infoCountdownText.textContent = 'Règles de sécurité et d’entraide';
-      }
-
-      infoModal.classList.remove('hidden');
-      syncBodyScrollLock();
-    }
-
-    function closeInfoModal() {
-      clearInterval(infoTimer);
-      infoRequiresAck = false;
-      try { localStorage.setItem(STORAGE_INFO_SEEN, '1'); } catch {}
-      infoModal.classList.add('hidden');
-      syncBodyScrollLock();
-    }
-
-    document.getElementById('openInfoBtn').addEventListener('click', () => openInfoModal({ requireCountdown: false }));
-    closeInfoModalBtn.addEventListener('click', () => {
-      if (!infoRequiresAck) closeInfoModal();
-    });
-    ackInfoBtn.addEventListener('click', () => {
-      if (!ackInfoBtn.disabled) closeInfoModal();
-    });
-    infoModal.addEventListener('click', (e) => {
-      if (e.target === infoModal && !infoRequiresAck) closeInfoModal();
-    });
-
-    // =========================================================================
-    // GUIDE D'INSTALLATION PWA (iOS / ANDROID)
-    // =========================================================================
+    // Bouton Installer (unique déclaration)
+    const openInstallBtn = document.getElementById('openInstallBtn');
     const installGuideModal = document.getElementById('installGuideModal');
     const triggerInstallBtn = document.getElementById('triggerInstallBtn');
-    let deferredInstallPrompt = null;
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      triggerInstallBtn.classList.remove('hidden');
-    });
+    function syncInstallButtonVisibility() {
+      if (!openInstallBtn) return;
+      openInstallBtn.classList.toggle('hidden', isStandaloneApp());
+    }
 
     function openInstallGuideModal() {
       document.getElementById('iosGuideBlock').classList.toggle('opacity-60', !isIosDevice());
@@ -2574,15 +661,30 @@ if (openInstallBtn) {
       installGuideModal.classList.add('hidden');
       syncBodyScrollLock();
     }
-    const openInstallBtn = document.getElementById('openInstallBtn');
 
-if (openInstallBtn) {
-  if (isStandaloneApp()) {
-    openInstallBtn.classList.add('hidden');
-  } else {
-    openInstallBtn.addEventListener('click', openInstallGuideModal);
-  }
-}
+    if (openInstallBtn) {
+      openInstallBtn.addEventListener('click', openInstallGuideModal);
+      syncInstallButtonVisibility();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      triggerInstallBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      triggerInstallBtn.classList.add('hidden');
+      syncInstallButtonVisibility();
+    });
+
+    ['standalone', 'window-controls-overlay', 'minimal-ui', 'fullscreen'].forEach(mode => {
+      try {
+        window.matchMedia(`(display-mode: ${mode})`).addEventListener?.('change', syncInstallButtonVisibility);
+      } catch {}
+    });
+
     triggerInstallBtn.addEventListener('click', async () => {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
@@ -2591,254 +693,463 @@ if (openInstallBtn) {
       triggerInstallBtn.classList.add('hidden');
       if (choice.outcome === 'accepted') {
         closeInstallGuideModal();
-        showToast("Application installée ! Tu peux activer la cloche.", 'success');
+        syncInstallButtonVisibility();
+        showToast('Application installée !', 'success');
       }
     });
 
     document.getElementById('closeInstallGuideModal').addEventListener('click', closeInstallGuideModal);
     document.getElementById('ackInstallGuideBtn').addEventListener('click', closeInstallGuideModal);
-    installGuideModal.addEventListener('click', (e) => {
-      if (e.target === installGuideModal) closeInstallGuideModal();
-    });
+    installGuideModal.addEventListener('click', e => { if (e.target === installGuideModal) closeInstallGuideModal(); });
 
-    function goBackToFeed() {
-      selectedPostId = null;
-      document.getElementById('detailView').classList.add('hidden');
-      document.getElementById('feedView').classList.remove('hidden');
-      renderPosts();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    document.getElementById('backToFeedBtn').addEventListener('click', goBackToFeed);
-    document.getElementById('logoBtn').addEventListener('click', () => {
-      activeTab = 'help';
-      activeCategory = 'Toutes';
-      activeStatus = 'Tous';
-      sortOrder = 'newest';
-      searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      document.getElementById('sortOrderLabel').textContent = 'Plus récent';
-      document.getElementById('sortOrderBtn').className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1';
-      updateTabsUI();
-      renderFilters();
-      goBackToFeed();
-    });
-
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      renderPosts();
-    });
-
-    document.getElementById('tabHelpRequests').addEventListener('click', () => {
-      activeTab = 'help';
-      activeStatus = 'Tous';
-      updateTabsUI();
-      renderFilters();
-      renderPosts();
-    });
-
-    document.getElementById('tabResolvedRequests').addEventListener('click', () => {
-      activeTab = 'resolved';
-      activeStatus = 'Résolu';
-      updateTabsUI();
-      renderFilters();
-      renderPosts();
-    });
-
-    document.getElementById('sortOrderBtn').addEventListener('click', () => {
-      sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
-      const btn = document.getElementById('sortOrderBtn');
-      const label = document.getElementById('sortOrderLabel');
-      if (sortOrder === 'oldest') {
-        label.textContent = 'Plus ancien';
-        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-600 shadow-sm transition cursor-pointer inline-flex items-center gap-1';
-      } else {
-        label.textContent = 'Plus récent';
-        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1';
-      }
-      renderPosts();
-    });
-
-    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-      activeCategory = 'Toutes';
-      activeStatus = activeTab === 'resolved' ? 'Résolu' : 'Tous';
-      sortOrder = 'newest';
-      document.getElementById('sortOrderLabel').textContent = 'Plus récent';
-      document.getElementById('sortOrderBtn').className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer inline-flex items-center gap-1';
-      searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      renderFilters();
-      renderPosts();
-    });
-
-    // =========================================================================
-    // PWA (SERVICE WORKER) & NOTIFICATIONS LOCALES + INVITE POST-CONNEXION
-    // =========================================================================
-    let swRegistration = null;
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then((reg) => { swRegistration = reg; })
-          .catch(() => {});
-      });
-    }
-
-    const STORAGE_NOTIF_ENABLED = 'repar_ensemble_notif_enabled_v1';
-    const STORAGE_NOTIF_PROMPTED = 'repar_ensemble_notif_prompted_v1';
+    // Notifications & boîte
+    const notifInboxModal = document.getElementById('notifInboxModal');
+    const notifInboxBadge = document.getElementById('notifInboxBadge');
+    const notifInboxList = document.getElementById('notifInboxList');
     const enableNotifBtn = document.getElementById('enableNotifBtn');
     const notifStatusDot = document.getElementById('notifStatusDot');
     const notifPromptBanner = document.getElementById('notifPromptBanner');
-    const acceptNotifPromptBtn = document.getElementById('acceptNotifPromptBtn');
-    const dismissNotifPromptBtn = document.getElementById('dismissNotifPromptBtn');
 
     function isNotifEnabled() {
       if (!('Notification' in window) || Notification.permission !== 'granted') return false;
-      try {
-        return localStorage.getItem(STORAGE_NOTIF_ENABLED) !== '0';
-      } catch {
-        return true;
-      }
+      try { return localStorage.getItem(STORAGE_NOTIF_ENABLED) !== '0'; } catch { return true; }
     }
 
     function setNotifEnabled(enabled) {
-      try {
-        localStorage.setItem(STORAGE_NOTIF_ENABLED, enabled ? '1' : '0');
-      } catch {}
+      try { localStorage.setItem(STORAGE_NOTIF_ENABLED, enabled ? '1' : '0'); } catch {}
     }
 
     function updateNotifBtnUI() {
-      if (!('Notification' in window)) {
-        enableNotifBtn.classList.add('hidden');
-        return;
-      }
-      const active = isNotifEnabled();
-      notifStatusDot.classList.toggle('hidden', !active);
-      enableNotifBtn.title = active
-        ? 'Notifications activées (cliquer pour désactiver)'
-        : 'Activer les notifications';
-      enableNotifBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    }
-
-    function maybePromptNotificationsAfterLogin() {
       if (!('Notification' in window)) return;
+      notifStatusDot.classList.toggle('hidden', !isNotifEnabled());
+    }
 
-      if (Notification.permission === 'granted') {
-        subscribeToPush(currentUser);
+    function updateNotifInboxBadge() {
+      const unread = notifInbox.filter(n => !n.read).length;
+      notifInboxBadge.textContent = unread > 9 ? '9+' : String(unread);
+      notifInboxBadge.classList.toggle('hidden', unread === 0);
+    }
+
+    function addNotificationToInbox(title, body, postId = null) {
+      notifInbox.unshift({ id: 'n' + Date.now(), title, body, date: formatDateTime(), postId, read: false });
+      notifInbox = notifInbox.slice(0, 50);
+      saveNotifInbox();
+      updateNotifInboxBadge();
+    }
+
+    function renderNotifInbox() {
+      if (!notifInbox.length) {
+        notifInboxList.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">Aucune notification pour le moment.</div>`;
         return;
       }
+      notifInboxList.innerHTML = notifInbox.map(item => `
+        <div data-post-id="${escapeHtml(item.postId || '')}" class="notif-item p-3.5 rounded-2xl border ${item.read ? 'bg-white border-slate-200' : 'bg-blue-50/60 border-blue-200'} space-y-1 ${item.postId ? 'cursor-pointer' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.title)}</div>
+            <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(item.date)}</span>
+          </div>
+          <p class="text-xs text-slate-600">${escapeHtml(item.body)}</p>
+        </div>
+      `).join('');
+      notifInboxList.querySelectorAll('.notif-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const pId = el.dataset.postId;
+          if (pId && posts.some(p => p.id === pId)) {
+            notifInboxModal.classList.add('hidden');
+            syncBodyScrollLock();
+            selectedPostId = pId;
+            document.getElementById('feedView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            renderDetail(pId);
+          }
+        });
+      });
+    }
 
-      if (Notification.permission === 'denied') return;
+    async function subscribeToPush(authUser = null) {
+      const targetUser = authUser || currentUser;
+      if (!supabaseClient || !targetUser?.email || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
       try {
-        if (localStorage.getItem(STORAGE_NOTIF_PROMPTED) === '1') return;
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+        const subJson = sub.toJSON();
+        await supabaseClient.from('push_subscriptions').upsert({
+          user_email: targetUser.email.toLowerCase(),
+          endpoint: subJson.endpoint,
+          p256dh: subJson.keys.p256dh,
+          auth: subJson.keys.auth
+        }, { onConflict: 'endpoint' });
       } catch {}
-
-      if (isIosDevice() && !isStandaloneApp()) {
-        openInstallGuideModal();
-        return;
-      }
-
-      if (notifPromptBanner) {
-        notifPromptBanner.classList.remove('hidden');
-      }
-    }
-
-    if (acceptNotifPromptBtn) {
-      acceptNotifPromptBtn.addEventListener('click', async () => {
-        notifPromptBanner.classList.add('hidden');
-        try { localStorage.setItem(STORAGE_NOTIF_PROMPTED, '1'); } catch {}
-
-        const result = await Notification.requestPermission();
-        if (result === 'granted') {
-          setNotifEnabled(true);
-          updateNotifBtnUI();
-          await subscribeToPush(currentUser);
-          sendLocalNotification("Répar'Ensemble", "Super ! Tu recevras les alertes de réponse.");
-          showToast('Notifications activées !', 'success');
-        } else {
-          setNotifEnabled(false);
-          updateNotifBtnUI();
-          showToast('Notifications non activées.', 'info');
-        }
-      });
-    }
-
-    if (dismissNotifPromptBtn) {
-      dismissNotifPromptBtn.addEventListener('click', () => {
-        notifPromptBanner.classList.add('hidden');
-        try { localStorage.setItem(STORAGE_NOTIF_PROMPTED, '1'); } catch {}
-      });
     }
 
     function sendLocalNotification(title, body, postId = null) {
       addNotificationToInbox(title, body, postId);
       if (!isNotifEnabled()) return;
-      const options = {
-        body,
-        icon: './icon.svg',
-        badge: './icon.svg'
-      };
-      if (swRegistration && swRegistration.showNotification) {
-        swRegistration.showNotification(title, options);
-      } else {
-        try { new Notification(title, options); } catch {}
-      }
+      const options = { body, icon: './icon.svg', badge: './icon.svg' };
+      if (swRegistration?.showNotification) swRegistration.showNotification(title, options);
+      else { try { new Notification(title, options); } catch {} }
     }
 
-    enableNotifBtn.addEventListener('click', async () => {
-      if (isIosDevice() && !isStandaloneApp()) {
-        openInstallGuideModal();
-        showToast("Sur iPhone/iPad, ajoute l'app à l'écran d'accueil pour activer les push.", 'info');
-        return;
-      }
-      if (!('Notification' in window)) {
-        showToast("Ton navigateur ne supporte pas les notifications.", 'error');
-        return;
-      }
-      if (Notification.permission === 'granted') {
-        const nextState = !isNotifEnabled();
-        setNotifEnabled(nextState);
-        updateNotifBtnUI();
-        if (nextState) {
-          await subscribeToPush(currentUser);
-          sendLocalNotification("Répar'Ensemble", "Les notifications sont réactivées sur cet appareil !");
-          showToast('Notifications activées !', 'success');
-        } else {
-          showToast('Notifications désactivées.', 'info');
-        }
-        return;
-      }
-      if (Notification.permission === 'denied') {
-        showToast("Notifications bloquées dans les réglages du navigateur.", 'error');
-        return;
-      }
+    function maybePromptNotificationsAfterLogin() {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') { subscribeToPush(currentUser); return; }
+      if (Notification.permission === 'denied') return;
+      try { if (localStorage.getItem(STORAGE_NOTIF_PROMPTED) === '1') return; } catch {}
+      if (isIosDevice() && !isStandaloneApp()) { openInstallGuideModal(); return; }
+      notifPromptBanner.classList.remove('hidden');
+    }
+
+    document.getElementById('acceptNotifPromptBtn').addEventListener('click', async () => {
+      notifPromptBanner.classList.add('hidden');
+      try { localStorage.setItem(STORAGE_NOTIF_PROMPTED, '1'); } catch {}
       const result = await Notification.requestPermission();
       if (result === 'granted') {
         setNotifEnabled(true);
         updateNotifBtnUI();
         await subscribeToPush(currentUser);
-        sendLocalNotification("Répar'Ensemble", "Super ! Tu recevras les alertes de réponse.");
+        sendLocalNotification("Répar'Ensemble", 'Super ! Tu recevras les alertes de réponse.');
         showToast('Notifications activées !', 'success');
-      } else {
-        setNotifEnabled(false);
-        updateNotifBtnUI();
-        showToast('Notifications non activées.', 'info');
       }
     });
 
-    // Initialisation
+    document.getElementById('dismissNotifPromptBtn').addEventListener('click', () => {
+      notifPromptBanner.classList.add('hidden');
+      try { localStorage.setItem(STORAGE_NOTIF_PROMPTED, '1'); } catch {}
+    });
+
+    enableNotifBtn.addEventListener('click', async () => {
+      if (isIosDevice() && !isStandaloneApp()) { openInstallGuideModal(); return; }
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        const next = !isNotifEnabled();
+        setNotifEnabled(next);
+        updateNotifBtnUI();
+        if (next) await subscribeToPush(currentUser);
+        showToast(next ? 'Notifications activées !' : 'Notifications désactivées.', 'info');
+        return;
+      }
+      const res = await Notification.requestPermission();
+      if (res === 'granted') {
+        setNotifEnabled(true);
+        updateNotifBtnUI();
+        await subscribeToPush(currentUser);
+        showToast('Notifications activées !', 'success');
+      }
+    });
+
+    document.getElementById('openNotifInboxBtn').addEventListener('click', () => {
+      notifInbox.forEach(n => { n.read = true; });
+      saveNotifInbox();
+      updateNotifInboxBadge();
+      renderNotifInbox();
+      notifInboxModal.classList.remove('hidden');
+      syncBodyScrollLock();
+    });
+    document.getElementById('closeNotifInboxModal').addEventListener('click', () => { notifInboxModal.classList.add('hidden'); syncBodyScrollLock(); });
+    document.getElementById('clearNotifInboxBtn').addEventListener('click', () => {
+      notifInbox = [];
+      saveNotifInbox();
+      updateNotifInboxBadge();
+      renderNotifInbox();
+    });
+
+    // Centres d'intérêt
+    const interestsModal = document.getElementById('interestsModal');
+    function refreshInterestChipsUI() {
+      document.querySelectorAll('.interest-chip').forEach(btn => {
+        const active = selectedInterests.has(btn.dataset.interest);
+        btn.className = active
+          ? 'interest-chip p-3 rounded-2xl border border-blue-500 bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5 ring-2 ring-blue-500/20'
+          : 'interest-chip p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition cursor-pointer flex items-center gap-2.5';
+        if (btn.dataset.interest === 'Autre') btn.classList.add('col-span-2');
+      });
+    }
+    document.querySelectorAll('.interest-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.interest;
+        if (selectedInterests.has(val)) selectedInterests.delete(val);
+        else selectedInterests.add(val);
+        refreshInterestChipsUI();
+      });
+    });
+    function openInterestsModal() {
+      selectedInterests = new Set(currentUser?.email ? (userInterestsMap[currentUser.email] || []) : []);
+      refreshInterestChipsUI();
+      interestsModal.classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+    document.getElementById('closeInterestsModal').addEventListener('click', () => { interestsModal.classList.add('hidden'); syncBodyScrollLock(); });
+    document.getElementById('skipInterestsBtn').addEventListener('click', () => {
+      if (currentUser?.email) { userInterestsMap[currentUser.email] = []; saveUserInterestsMap(); }
+      interestsModal.classList.add('hidden');
+      syncBodyScrollLock();
+      maybePromptNotificationsAfterLogin();
+    });
+    document.getElementById('saveInterestsBtn').addEventListener('click', () => {
+      const chosen = Array.from(selectedInterests);
+      if (currentUser?.email) { userInterestsMap[currentUser.email] = chosen; saveUserInterestsMap(); }
+      interestsModal.classList.add('hidden');
+      syncBodyScrollLock();
+      if (chosen.length === 1 && CATEGORIES.includes(chosen[0])) { activeCategory = chosen[0]; renderFilters(); renderPosts(); }
+      showToast('Préférences enregistrées !', 'success');
+      maybePromptNotificationsAfterLogin();
+    });
+
+    function handlePostLoginFlow() {
+      if (currentUser?.email && !Array.isArray(userInterestsMap[currentUser.email])) openInterestsModal();
+      else maybePromptNotificationsAfterLogin();
+    }
+
+    // Auth & Profil
+    const authModal = document.getElementById('authModal');
+    function updateAuthUI() {
+      const area = document.getElementById('authArea');
+      if (currentUser) {
+        const initials = currentUser.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        area.innerHTML = `
+          <div class="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-2xl bg-white/90 border border-slate-200">
+            <button id="openProfileBtn" type="button" class="flex items-center gap-2 text-left cursor-pointer">
+              <div class="w-7 h-7 rounded-xl bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">${escapeHtml(initials)}</div>
+              <span class="hidden md:inline text-xs font-bold text-slate-800 max-w-[110px] truncate">${escapeHtml(currentUser.name)}</span>
+            </button>
+            <button id="logoutBtn" type="button" class="px-2 py-1 rounded-xl text-[11px] font-bold text-slate-500 hover:text-rose-600 cursor-pointer">Sortir</button>
+          </div>
+        `;
+        document.getElementById('openProfileBtn').addEventListener('click', () => {
+          const myInterests = userInterestsMap[currentUser.email] || [];
+          document.getElementById('profileModalBody').innerHTML = `
+            <div class="text-sm font-extrabold text-slate-900">${escapeHtml(currentUser.name)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(currentUser.email)}</div>
+            <div class="flex flex-wrap gap-1.5 pt-2">${myInterests.map(i => `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-xs font-bold">${escapeHtml(i)}</span>`).join('') || '<span class="text-xs text-slate-400">Aucun domaine</span>'}</div>
+          `;
+          document.getElementById('profileModal').classList.remove('hidden');
+          syncBodyScrollLock();
+        });
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          currentUser = null;
+          saveCurrentUser();
+          updateAuthUI();
+          showToast('Déconnecté.', 'info');
+        });
+      } else {
+        area.innerHTML = `<button id="openAuthBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm font-bold cursor-pointer">Connexion</button>`;
+        document.getElementById('openAuthBtn').addEventListener('click', () => { authModal.classList.remove('hidden'); syncBodyScrollLock(); });
+      }
+    }
+
+    document.getElementById('closeAuthModal').addEventListener('click', () => { authModal.classList.add('hidden'); syncBodyScrollLock(); });
+    document.getElementById('closeProfileModal').addEventListener('click', () => { document.getElementById('profileModal').classList.add('hidden'); syncBodyScrollLock(); });
+    document.getElementById('authTabRegister').addEventListener('click', () => { authMode = 'register'; document.getElementById('authNameWrap').classList.remove('hidden'); });
+    document.getElementById('authTabLogin').addEventListener('click', () => { authMode = 'login'; document.getElementById('authNameWrap').classList.add('hidden'); });
+
+    document.getElementById('authForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+      if (authMode === 'register') {
+        users.push({ name, email, password, createdAt: formatDateTime() });
+        saveUsers();
+        currentUser = { name, email, createdAt: formatDateTime() };
+      } else {
+        const found = users.find(u => u.email === email && u.password === password);
+        if (!found) {
+          const err = document.getElementById('authError');
+          err.textContent = 'Identifiants invalides.';
+          err.classList.remove('hidden');
+          return;
+        }
+        currentUser = { name: found.name, email: found.email, createdAt: found.createdAt };
+      }
+      saveCurrentUser();
+      updateAuthUI();
+      authModal.classList.add('hidden');
+      syncBodyScrollLock();
+      showToast(`Connecté (${currentUser.name}) !`, 'success');
+      handlePostLoginFlow();
+    });
+
+    // Fil & Détail
+    function updateStats() {
+      const resolved = posts.filter(p => p.status === 'Résolu').length;
+      document.getElementById('resolvedCountDesktop').textContent = resolved;
+      document.getElementById('resolvedCountMobile').textContent = resolved;
+      document.getElementById('statTotalPosts').textContent = posts.length;
+      document.getElementById('tabHelpCount').textContent = posts.length - resolved;
+      document.getElementById('tabResolvedCount').textContent = resolved;
+    }
+
+    function renderFilters() {
+      const catEl = document.getElementById('categoryFilters');
+      catEl.innerHTML = CATEGORIES.map(cat => `<button type="button" data-cat="${escapeHtml(cat)}" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${cat === activeCategory ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">${escapeHtml(cat)}</button>`).join('');
+      catEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { activeCategory = b.dataset.cat; renderFilters(); renderPosts(); }));
+
+      const statusEl = document.getElementById('statusFilters');
+      const statuses = activeTab === 'help' ? ['Tous', 'Ouvert', 'En cours'] : ['Résolu'];
+      statusEl.innerHTML = statuses.map(s => `<button type="button" data-st="${escapeHtml(s)}" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${s === activeStatus ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${escapeHtml(s)}</button>`).join('');
+      statusEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { activeStatus = b.dataset.st; renderFilters(); renderPosts(); }));
+    }
+
+    function renderPosts() {
+      const grid = document.getElementById('postsGrid');
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = posts.filter(p => {
+        const matchTab = q ? true : (activeTab === 'resolved' ? p.status === 'Résolu' : p.status !== 'Résolu');
+        const matchCat = activeCategory === 'Toutes' || p.category === activeCategory;
+        const matchStatus = activeStatus === 'Tous' || p.status === activeStatus;
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+        return matchTab && matchCat && matchStatus && matchQ;
+      });
+      if (sortOrder === 'oldest') filtered.reverse();
+      document.getElementById('emptyState').classList.toggle('hidden', filtered.length > 0);
+      grid.innerHTML = filtered.map(post => `
+        <article data-id="${escapeHtml(post.id)}" class="post-card glass-card border border-white rounded-2xl overflow-hidden soft-shadow card-hover cursor-pointer">
+          <div class="aspect-square w-full bg-slate-100">
+            <img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-full h-full ${post.imageFit === 'contain' ? 'object-contain' : 'object-cover'}" style="object-position: 50% ${post.imagePosY ?? 50}%;" />
+          </div>
+          <div class="p-3 space-y-1">
+            <div class="text-[10px] font-bold text-blue-600">${escapeHtml(post.category)} · ${escapeHtml(post.status)}</div>
+            <h3 class="text-sm font-extrabold text-slate-900 line-clamp-2">${escapeHtml(post.title)}</h3>
+            <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(post.description)}</p>
+          </div>
+        </article>
+      `).join('');
+      grid.querySelectorAll('.post-card').forEach(card => card.addEventListener('click', () => {
+        selectedPostId = card.dataset.id;
+        document.getElementById('feedView').classList.add('hidden');
+        document.getElementById('detailView').classList.remove('hidden');
+        renderDetail(selectedPostId);
+      }));
+    }
+
+    function renderDetail(postId) {
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      document.getElementById('detailContent').innerHTML = `
+        <div class="glass-card border border-white rounded-3xl p-6 soft-shadow space-y-4">
+          <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(post.title)}</h1>
+          <p class="text-sm text-slate-700">${escapeHtml(post.description)}</p>
+          <div class="text-xs text-slate-500">Par <strong>${escapeHtml(post.author)}</strong> · ${escapeHtml(post.createdAt)}</div>
+        </div>
+      `;
+    }
+
+    // Poster une panne
+    const newPostModal = document.getElementById('newPostModal');
+    document.getElementById('openNewPostBtn').addEventListener('click', () => {
+      if (!currentUser) { authModal.classList.remove('hidden'); syncBodyScrollLock(); return; }
+      newPostModal.classList.remove('hidden');
+      syncBodyScrollLock();
+    });
+    document.getElementById('closeNewPostModal').addEventListener('click', () => { newPostModal.classList.add('hidden'); syncBodyScrollLock(); });
+    document.getElementById('cancelNewPostBtn').addEventListener('click', () => { newPostModal.classList.add('hidden'); syncBodyScrollLock(); });
+    document.getElementById('postImageInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { newPostImageData = ev.target.result; document.getElementById('postImagePreview').src = newPostImageData; };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('fitCoverBtn').addEventListener('click', () => { newPostImageFit = 'cover'; document.getElementById('postImagePreview').className = 'w-full h-full object-cover'; });
+    document.getElementById('fitContainBtn').addEventListener('click', () => { newPostImageFit = 'contain'; document.getElementById('postImagePreview').className = 'w-full h-full object-contain'; });
+    document.getElementById('cropYSlider').addEventListener('input', e => {
+      newPostImagePosY = Number(e.target.value);
+      document.getElementById('cropYValue').textContent = `${newPostImagePosY}%`;
+      document.getElementById('postImagePreview').style.objectPosition = `50% ${newPostImagePosY}%`;
+    });
+    document.getElementById('newPostForm').addEventListener('submit', e => {
+      e.preventDefault();
+      posts.unshift({
+        id: 'p' + Date.now(),
+        title: document.getElementById('postTitle').value.trim(),
+        category: document.getElementById('postCategory').value,
+        brand: document.getElementById('postBrand').value.trim(),
+        description: document.getElementById('postDescription').value.trim(),
+        author: currentUser.name,
+        authorEmail: currentUser.email,
+        createdAt: formatDateTime(),
+        status: 'Ouvert',
+        image: newPostImageData,
+        imageFit: newPostImageFit,
+        imagePosY: newPostImagePosY,
+        replies: []
+      });
+      savePosts();
+      newPostModal.classList.add('hidden');
+      syncBodyScrollLock();
+      updateStats();
+      renderPosts();
+      showToast('Annonce publiée !', 'success');
+    });
+
+    // Navigation & Info
+    document.getElementById('backToFeedBtn').addEventListener('click', () => {
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+    });
+    document.getElementById('logoBtn').addEventListener('click', () => {
+      activeTab = 'help'; activeCategory = 'Toutes'; activeStatus = 'Tous'; searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+      renderFilters(); renderPosts();
+    });
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderPosts(); });
+    document.getElementById('tabHelpRequests').addEventListener('click', () => { activeTab = 'help'; activeStatus = 'Tous'; renderFilters(); renderPosts(); });
+    document.getElementById('tabResolvedRequests').addEventListener('click', () => { activeTab = 'resolved'; activeStatus = 'Résolu'; renderFilters(); renderPosts(); });
+    document.getElementById('sortOrderBtn').addEventListener('click', () => {
+      sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
+      document.getElementById('sortOrderLabel').textContent = sortOrder === 'newest' ? 'Plus récent' : 'Plus ancien';
+      renderPosts();
+    });
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => { activeCategory = 'Toutes'; activeStatus = 'Tous'; searchQuery = ''; renderFilters(); renderPosts(); });
+
+    const infoModal = document.getElementById('infoModal');
+    const ackInfoBtn = document.getElementById('ackInfoBtn');
+    const infoCountdownText = document.getElementById('infoCountdownText');
+    function openInfoModal({ requireCountdown = false } = {}) {
+      clearInterval(window._infoTimer);
+      if (requireCountdown) {
+        let s = 3;
+        ackInfoBtn.disabled = true;
+        ackInfoBtn.textContent = `Compris (${s}s)`;
+        window._infoTimer = setInterval(() => {
+          s -= 1;
+          if (s > 0) { ackInfoBtn.textContent = `Compris (${s}s)`; infoCountdownText.textContent = `Lecture : ${s}s`; }
+          else { clearInterval(window._infoTimer); ackInfoBtn.disabled = false; ackInfoBtn.className = 'px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold cursor-pointer'; ackInfoBtn.textContent = 'Compris'; }
+        }, 1000);
+      } else {
+        ackInfoBtn.disabled = false;
+        ackInfoBtn.className = 'px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold cursor-pointer';
+        ackInfoBtn.textContent = 'Compris';
+      }
+      infoModal.classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+    document.getElementById('openInfoBtn').addEventListener('click', () => openInfoModal({ requireCountdown: false }));
+    document.getElementById('closeInfoModal').addEventListener('click', () => { infoModal.classList.add('hidden'); syncBodyScrollLock(); });
+    ackInfoBtn.addEventListener('click', () => {
+      try { localStorage.setItem(STORAGE_INFO_SEEN, '1'); } catch {}
+      infoModal.classList.add('hidden');
+      syncBodyScrollLock();
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(reg => { swRegistration = reg; }).catch(() => {});
+      });
+    }
+
     updateNotifBtnUI();
     updateNotifInboxBadge();
     updateAuthUI();
     updateStats();
-    updateTabsUI();
     renderFilters();
     renderPosts();
-    loadPostsFromSupabase();
-    const hasSeenInfo = (() => {
-      try { return localStorage.getItem(STORAGE_INFO_SEEN) === '1'; } catch { return false; }
-    })();
-    if (!currentUser && !hasSeenInfo) {
+    if (!currentUser && safeLoadJSON(STORAGE_INFO_SEEN, null) !== '1') {
       openInfoModal({ requireCountdown: true });
     }
   </script>
