@@ -634,13 +634,24 @@ async function subscribeToPush() {
     } catch (e) {
       console.warn('Supabase init error:', e);
     }
-supabase.auth.onAuthStateChange(async (event, session) => {
-  if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-    if (Notification.permission === 'granted') {
-      await subscribeToPush(session.user);
+const authClient = typeof supabaseClient !== 'undefined'
+  ? supabaseClient
+  : (typeof sb !== 'undefined' ? sb : null);
+
+const authClient = typeof supabaseClient !== 'undefined'
+  ? supabaseClient
+  : (typeof sb !== 'undefined' ? sb : null);
+
+if (authClient?.auth?.onAuthStateChange) {
+  authClient.auth.onAuthStateChange(async (event, session) => {
+    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+      if (Notification.permission === 'granted' && typeof subscribeToPush === 'function') {
+        await subscribeToPush(session.user);
+      }
     }
-  }
-});
+  });
+}
+}
     function mapRowToPost(row, repliesRows) {
       const postReplies = repliesRows.filter(r => r.post_id === row.id);
       const topLevel = postReplies.filter(r => !r.parent_id).map(r => ({
