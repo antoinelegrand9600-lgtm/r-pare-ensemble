@@ -758,7 +758,27 @@
       if (!('Notification' in window)) return;
       notifStatusDot.classList.toggle('hidden', !isNotifEnabled());
     }
-
+async function initRealtimeNotifications() {
+  if (!supabaseClient) return;
+  try {
+    supabaseClient
+      .channel('repar-replies')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'replies' }, payload => {
+        const row = payload.new;
+        if (!currentUser || !row) return;
+        const post = posts.find(p => p.id === row.post_id);
+        if (post && (post.authorEmail || '').toLowerCase() === currentUser.email.toLowerCase()
+            && (row.author_email || '').toLowerCase() !== currentUser.email.toLowerCase()) {
+          sendLocalNotification(
+            `Nouvelle réponse de ${row.author || 'un membre'}`,
+            String(row.text || '').slice(0, 90),
+            post.id
+          );
+        }
+      })
+      .subscribe();
+  } catch {}
+}
     function updateNotifInboxBadge() {
       const unread = notifInbox.filter(n => !n.read).length;
       notifInboxBadge.textContent = unread > 9 ? '9+' : String(unread);
