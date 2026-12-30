@@ -1011,13 +1011,61 @@
           return;
         }
 
-        if (supabaseClient) {
-          const { data: existing, error: checkError } = await supabaseClient
-            .from('profiles')
-            .select('email, username')
-            .ilike('username', chosen)
-            .maybeSingle();
+if (supabaseClient) {
+  let supabaseOk = true;
 
+  const { data: existing, error: checkError } = await supabaseClient
+    .from('profiles')
+    .select('email, username')
+    .ilike('username', chosen)
+    .limit(1);
+
+  if (checkError) {
+    const isAuthOrMissingTable =
+      checkError.code === '42501' ||
+      checkError.code === '42P01' ||
+      /401|403|404|permission|unauthorized|jwt/i.test(checkError.message || '');
+
+    if (!isAuthOrMissingTable) {
+      usernameError.textContent = `Supabase (${checkError.code || 'erreur'}) : ${checkError.message}`;
+      usernameError.classList.remove('hidden');
+      return;
+    }
+    supabaseOk = false;
+    showToast('Pseudo enregistré en local (vérification Supabase indisponible).', 'info');
+  }
+
+  if (supabaseOk) {
+    const conflict = (existing || []).find(
+      (row) => (row.email || '').toLowerCase() !== lowerEmail
+    );
+    if (conflict) {
+      usernameError.textContent = 'Ce pseudo est déjà pris. Choisis-en un autre.';
+      usernameError.classList.remove('hidden');
+      return;
+    }
+
+    const { error: upsertError } = await supabaseClient
+      .from('profiles')
+      .upsert({ email: lowerEmail, username: chosen }, { onConflict: 'email' });
+
+    if (upsertError) {
+      const isAuthOrMissingTable =
+        upsertError.code === '42501' ||
+        upsertError.code === '42P01' ||
+        /401|403|404|permission|unauthorized|jwt/i.test(upsertError.message || '');
+
+      if (!isAuthOrMissingTable) {
+        usernameError.textContent = upsertError.code === '23505'
+          ? 'Ce pseudo vient d’être pris par quelqu’un d’autre.'
+          : `Supabase (${upsertError.code || 'erreur'}) : ${upsertError.message}`;
+        usernameError.classList.remove('hidden');
+        return;
+      }
+      showToast('Pseudo enregistré en local (vérification Supabase indisponible).', 'info');
+    }
+  }
+}
           if (checkError) throw checkError;
 
           if (existing && (existing.email || '').toLowerCase() !== lowerEmail) {
