@@ -3,7 +3,26 @@ const STATIC_ASSETS = [
   './manifest.json',
   './icon.svg'
 ];
+self.addEventListener('push', (event) => {
+  let data = { title: "Répar'Ensemble", body: "Nouvelle notification !" };
 
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch {
+      data.body = event.data.text();
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Répar'Ensemble", {
+      body: data.body || "",
+      icon: './icon.svg',
+      badge: './icon.svg',
+      data: data.url || './',
+    })
+  );
+});
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
