@@ -556,27 +556,7 @@
   </div>
 
   <script>
-    // =========================================================================
-    // CONSTANTES & STOCKAGE LOCAL
-    // =========================================================================
-    const STORAGE_POSTS = 'repar_ensemble_posts_v2';
-    const STORAGE_USERS = 'repar_ensemble_users_v1';
-    const STORAGE_CURRENT_USER = 'repar_ensemble_current_user_v1';
-    const STORAGE_VOTES = 'repar_ensemble_votes_v1';
-    const STORAGE_INFO_SEEN = 'repar_ensemble_info_seen_v1';
-
-    const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_s85ra5I4QYfOBAdYr7EmDA_4u3OXidO';
     const VAPID_PUBLIC_KEY = 'BPUsMdmT50-8YSPB7jGmA_haKIAILGx0diu_t6Vw6sIlpjJAwk5UWxVsimQbBJM_BINi_3cj8BwUmjhKQTBSoo8';
-
-    let supabaseClient = null;
-    try {
-      if (window.supabase && window.supabase.createClient && SUPABASE_URL && SUPABASE_KEY) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-    } catch (e) {
-      console.warn('Supabase init error:', e);
-    }
 
     function urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -613,10 +593,30 @@
       }
     }
 
+    // =========================================================================
+    // CONSTANTES & STOCKAGE LOCAL
+    // =========================================================================
+    const STORAGE_POSTS = 'repar_ensemble_posts_v2';
+    const STORAGE_USERS = 'repar_ensemble_users_v1';
+    const STORAGE_CURRENT_USER = 'repar_ensemble_current_user_v1';
+    const STORAGE_VOTES = 'repar_ensemble_votes_v1';
+    const STORAGE_INFO_SEEN = 'repar_ensemble_info_seen_v1';
+
+    const SUPABASE_URL = 'https://kuyafegsodltlhslptdu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_s85ra5I4QYfOBAdYr7EmDA_4u3OXidO';
+    let supabaseClient = null;
+    try {
+      if (window.supabase && window.supabase.createClient && SUPABASE_URL && SUPABASE_KEY) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.warn('Supabase init error:', e);
+    }
+
     if (supabaseClient?.auth?.onAuthStateChange) {
       supabaseClient.auth.onAuthStateChange(async (event, session) => {
         if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-          if (Notification.permission === 'granted') {
+          if (Notification.permission === 'granted' && typeof subscribeToPush === 'function') {
             await subscribeToPush(session.user);
           }
         }
@@ -1645,8 +1645,9 @@
 
     authFormEl.addEventListener('submit', e => {
       e.preventDefault();
-      if (document.getElementById('authWebsite').value.trim() !== '') return;
-
+      if (document.getElementById('authWebsite').value.trim() !== '') {
+        return;
+      }
       if (isTurnstileConfigured()) {
         if (!turnstileToken) {
           return showAuthError('Merci de valider le captcha « Je ne suis pas un robot ».');
@@ -1665,7 +1666,8 @@
         if (!name) return showAuthError('Indique ton nom ou pseudo.');
         if (users.some(u => u.email === email)) return showAuthError('Un compte existe déjà avec cet e-mail.');
         const createdAt = formatDateTime();
-        users.push({ name, email, password, createdAt });
+        const newUser = { name, email, password, createdAt };
+        users.push(newUser);
         saveUsers();
         currentUser = { name, email, createdAt };
         saveCurrentUser();
@@ -1907,7 +1909,9 @@
       currentAiQuestions.forEach((q, idx) => {
         const input = aiQuestionsList.querySelector(`input[data-ai-q="${idx}"]`);
         const val = input ? input.value.trim() : '';
-        if (val) details.push(`- ${q} : ${val}`);
+        if (val) {
+          details.push(`- ${q} : ${val}`);
+        }
       });
 
       if (details.length === 0) {
@@ -2286,7 +2290,6 @@
         setNotifEnabled(nextState);
         updateNotifBtnUI();
         if (nextState) {
-          await subscribeToPush();
           sendLocalNotification("Répar'Ensemble", "Les notifications sont réactivées sur cet appareil !");
           showToast('Notifications activées !', 'success');
         } else {
@@ -2302,7 +2305,6 @@
       if (result === 'granted') {
         setNotifEnabled(true);
         updateNotifBtnUI();
-        await subscribeToPush();
         sendLocalNotification("Répar'Ensemble", "Super ! Tu recevras les alertes de réponse.");
         showToast('Notifications activées !', 'success');
       } else {
@@ -2320,9 +2322,6 @@
     renderFilters();
     renderPosts();
     loadPostsFromSupabase();
-    if (currentUser && Notification.permission === 'granted') {
-      subscribeToPush(currentUser);
-    }
     const hasSeenInfo = (() => {
       try { return localStorage.getItem(STORAGE_INFO_SEEN) === '1'; } catch { return false; }
     })();
