@@ -879,15 +879,19 @@
         const text = document.getElementById('replyInput').value.trim(); if (!text) return;
         post.replies = post.replies || []; post.replies.push({ id: 'r' + Date.now(), author: currentUser.name, authorEmail: currentUser.email, text, createdAt: formatDateTime() });
         savePosts(); upsertPostToSupabase(post);
-        if (supabaseClient?.functions) {
-  supabaseClient.functions.invoke('send-push', {
-    body: {
-      record: {
+        const newReply = post.replies[post.replies.length - 1];
+    if (supabaseClient && newReply) {
+      supabaseClient.from('replies').insert({
+        id: newReply.id,
         post_id: post.id,
-        author: currentUser.name,
-        author_email: currentUser.email,
-        text
-      }
+        parent_id: null,
+        author: newReply.author,
+        author_email: newReply.authorEmail || '',
+        text: newReply.text,
+        created_at: new Date().toISOString()
+      }).then(({ error }) => {
+        if (error) console.warn('Replies insert:', error.message);
+      });
     }
   }).catch(() => {});
 }
