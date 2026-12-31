@@ -539,17 +539,26 @@
       if (!supabaseClient) return;
       try {
         const { data, error } = await supabaseClient.from('posts').select('*').limit(100);
-        if (error || !Array.isArray(data) || !data.length) return;
-        const byId = new Map(posts.map(p => [p.id, p]));
+        if (error) { console.warn('Posts select:', error.message); return; }
+        if (!Array.isArray(data)) return;
+        const byId = new Map((Array.isArray(posts) ? posts : []).map(p => [p.id, p]));
         data.forEach(row => {
           const prev = byId.get(row.id) || {};
-          byId.set(row.id, { ...prev, ...row, replies: row.replies || prev.replies || [] });
+          byId.set(row.id, {
+            ...prev,
+            ...row,
+            authorEmail: row.author_email ?? row.authorEmail ?? prev.authorEmail ?? '',
+            createdAt: row.created_at ?? row.createdAt ?? prev.createdAt ?? '',
+            imageFit: row.image_fit ?? row.imageFit ?? prev.imageFit ?? 'cover',
+            imagePosY: row.image_pos_y ?? row.imagePosY ?? prev.imagePosY ?? 50,
+            replies: Array.isArray(row.replies) ? row.replies : (prev.replies || [])
+          });
         });
-        posts = Array.from(byId.values());
+        posts = Array.from(byId.values()).sort((a, b) => String(b.id).localeCompare(String(a.id)));
         savePosts();
         updateStats();
         renderPosts();
-      } catch {}
+      } catch (err) { console.warn('Sync posts error:', err); }
     }
 
     async function upsertPostToSupabase(post) {
@@ -877,24 +886,22 @@
       document.getElementById('replyForm')?.addEventListener('submit', e => {
         e.preventDefault(); if (!currentUser) { authModal.classList.remove('hidden'); syncBodyScrollLock(); initGoogleSignIn(); return; }
         const text = document.getElementById('replyInput').value.trim(); if (!text) return;
-        post.replies = post.replies || []; post.replies.push({ id: 'r' + Date.now(), author: currentUser.name, authorEmail: currentUser.email, text, createdAt: formatDateTime() });
+        const newReply = { id: 'r' + Date.now(), author: currentUser.name, authorEmail: currentUser.email, text, createdAt: formatDateTime() };
+        post.replies = post.replies || []; post.replies.push(newReply);
         savePosts(); upsertPostToSupabase(post);
-        const newReply = post.replies[post.replies.length - 1];
-    if (supabaseClient && newReply) {
-      supabaseClient.from('replies').insert({
-        id: newReply.id,
-        post_id: post.id,
-        parent_id: null,
-        author: newReply.author,
-        author_email: newReply.authorEmail || '',
-        text: newReply.text,
-        created_at: new Date().toISOString()
-      }).then(({ error }) => {
-        if (error) console.warn('Replies insert:', error.message);
-      });
-    }
-  }).catch(() => {});
-}
+        if (supabaseClient) {
+          supabaseClient.from('replies').insert({
+            id: newReply.id,
+            post_id: post.id,
+            parent_id: null,
+            author: newReply.author,
+            author_email: newReply.authorEmail || '',
+            text: newReply.text,
+            created_at: new Date().toISOString()
+          }).then(({ error }) => {
+            if (error) console.warn('Replies insert:', error.message);
+          });
+        }
         renderDetail(post.id); renderPosts(); showToast('Réponse ajoutée !', 'success');
       });
     }
