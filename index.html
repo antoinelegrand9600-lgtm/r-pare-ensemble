@@ -525,6 +525,7 @@
     let deferredInstallPrompt = null;
     let selectedInterests = new Set();
     let googleInitialized = false;
+    let supabasePushBlocked = false;
 
     function savePosts() { try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts)); } catch {} }
     function saveUsers() { try { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); } catch {} }
@@ -643,12 +644,22 @@
     }
     async function subscribeToPush(authUser = null) {
       const targetUser = authUser || currentUser;
-      if (!supabaseClient || !targetUser?.email || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      if (supabasePushBlocked || !supabaseClient || !targetUser?.email || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
       try {
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
         const subJson = sub.toJSON();
-        const { error } = await supabaseClient.from('push_subscriptions').upsert({ user_email: targetUser.email.toLowerCase(), endpoint: subJson.endpoint, p256dh: subJson.keys.p256dh, auth: subJson.keys.auth }, { onConflict: 'endpoint' }); if (error) console.warn('Push upsert:', error.message);
+        if (!subJson?.endpoint || !subJson.keys?.p256dh || !subJson.keys?.auth) return;
+        const { error } = await supabaseClient
+          .from('push_subscriptions')
+          .upsert(
+            { user_email: targetUser.email.toLowerCase(), endpoint: subJson.endpoint, p256dh: subJson.keys.p256dh, auth: subJson.keys.auth },
+            { onConflict: 'endpoint' }
+          );
+        if (error) {
+          if (error.code === '42501' || Number(error.status) === 401) supabasePushBlocked = true;
+          console.warn('Push upsert:', error.message);
+        }
       } catch {}
     }
     function sendLocalNotification(title, body, postId = null) {
