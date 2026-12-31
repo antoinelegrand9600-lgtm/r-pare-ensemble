@@ -553,8 +553,28 @@
     }
 
     async function upsertPostToSupabase(post) {
-      if (!supabaseClient) return;
-      try { await supabaseClient.from('posts').upsert(post, { onConflict: 'id' }); } catch {}
+      if (!supabaseClient || !post) return;
+      try {
+        const payload = {
+          id: post.id,
+          title: post.title,
+          category: post.category,
+          brand: post.brand || '',
+          description: post.description,
+          author: post.author,
+          author_email: post.authorEmail || post.author_email || '',
+          created_at: post.createdAt || post.created_at || '',
+          status: post.status,
+          image: post.image,
+          image_fit: post.imageFit || post.image_fit || 'cover',
+          image_pos_y: post.imagePosY ?? post.image_pos_y ?? 50,
+          replies: post.replies || []
+        };
+        const { error } = await supabaseClient
+          .from('posts')
+          .upsert(payload, { onConflict: 'id' });
+        if (error) console.warn('Posts upsert:', error.message, error.details);
+      } catch {}
     }
 
     function syncBodyScrollLock() {
