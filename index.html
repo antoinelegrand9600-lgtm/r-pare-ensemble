@@ -879,7 +879,18 @@
         const text = document.getElementById('replyInput').value.trim(); if (!text) return;
         post.replies = post.replies || []; post.replies.push({ id: 'r' + Date.now(), author: currentUser.name, authorEmail: currentUser.email, text, createdAt: formatDateTime() });
         savePosts(); upsertPostToSupabase(post);
-        if ((post.authorEmail || '').toLowerCase() !== currentUser.email.toLowerCase()) sendLocalNotification(`Nouvelle réponse de ${currentUser.name}`, text.slice(0, 80), post.id);
+        if (supabaseClient?.functions) {
+  supabaseClient.functions.invoke('send-push', {
+    body: {
+      record: {
+        post_id: post.id,
+        author: currentUser.name,
+        author_email: currentUser.email,
+        text
+      }
+    }
+  }).catch(() => {});
+}
         renderDetail(post.id); renderPosts(); showToast('Réponse ajoutée !', 'success');
       });
     }
